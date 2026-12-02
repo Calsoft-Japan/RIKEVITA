@@ -138,9 +138,9 @@ pageextension 50209 "RV PostedWhseShipmentExt" extends "Posted Whse. Shipment"
                 }
             }
 
-            group(ARC)// New requirements
+            group(ACR)// New requirements
             {
-                Caption = 'ARC';
+                Caption = 'ACR';
                 field("Additional Label Requirement"; Rec."RV_AdditionalLabelRequirement")
                 {
                     ApplicationArea = All;

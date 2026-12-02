@@ -12,4 +12,5 @@ enum 50600 "RV Prod. Results Data Type"
     value(3; "Adjust Output") { Caption = 'Adjust Output'; }
     value(4; "Adjust Consumption") { Caption = 'Adjust Consumption'; }
     value(5; "Recycle Consumption") { Caption = 'Recycle Consumption'; }
+    value(6; "By-Product Output") { Caption = 'By-Product Output'; }
 }

@@ -49,6 +49,7 @@ table 50505 "RV QC Header"
                 ProdOrderLine: Record "Prod. Order Line";
                 QAHeader: Record "RV QA Header";
                 RIKEVITASetup: Record "RV RIKEVITA Setup";
+                QCDefaultLocationBinSetup: Record "RV QC Inspect Stock Bin";
             begin
 
                 if Rec."Ref. Order Type" = RefOrderType::"Purchase Order" then begin
@@ -76,8 +77,16 @@ table 50505 "RV QC Header"
                         "Quantity" := Purchaseline."Quantity";
                         "UOM" := Purchaseline."unit of Measure Code";
                         "Quantity (Base)" := Purchaseline."Quantity (Base)";
-                        rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
-                        rec."NC Location Code" := RIKEVITASetup."NC Location Code";
+
+                        if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
+                            rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
+                            rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
+                        end else begin
+                            rec."Storage Bin Code" := '';
+                            rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
+                            rec."NC Location Code" := RIKEVITASetup."NC Location Code";
+                        end;
                         Clear("Lot No.");
                         Modify();
                     end;
@@ -105,8 +114,15 @@ table 50505 "RV QC Header"
                         "Lot No." := '';
                         CLEAR("RM Manufacture Date");
                         CLEAR("Expiration Date");
-                        "NC Bin Code" := RIKEVITASetup."NC Bin Code";
-                        "NC Location Code" := RIKEVITASetup."NC Location Code";
+                        if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
+                            rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
+                            rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
+                        end else begin
+                            rec."Storage Bin Code" := '';
+                            rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
+                            rec."NC Location Code" := RIKEVITASetup."NC Location Code";
+                        end;
                         Modify();
                     end;
                 end else if Rec."Ref. Order Type" = RefOrderType::"Production Order" then begin
@@ -136,8 +152,15 @@ table 50505 "RV QC Header"
                         ProductionOrder.get(ProductionOrder.Status::Released, ProdOrderLine."Prod. Order No.");
                         CLEAR("RM Manufacture Date");
                         CLEAR("Expiration Date");
-                        "NC Bin Code" := RIKEVITASetup."NC Bin Code";
-                        "NC Location Code" := RIKEVITASetup."NC Location Code";
+                        if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
+                            rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
+                            rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
+                        end else begin
+                            rec."Storage Bin Code" := '';
+                            rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
+                            rec."NC Location Code" := RIKEVITASetup."NC Location Code";
+                        end;
                         Modify();
                     end;
                 end;

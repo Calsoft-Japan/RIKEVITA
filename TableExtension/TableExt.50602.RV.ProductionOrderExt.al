@@ -35,5 +35,10 @@ tableextension 50602 "RV Production Order" extends "Production Order"
             Caption = 'Rescheduling Ending Date';
             DataClassification = ToBeClassified;
         }
+        field(50605; "RV_Prod. Result Jnl Created"; Boolean)
+        {
+            Caption = 'Prod. Result Journal Created Flag';
+            DataClassification = ToBeClassified;
+        }
     }
 }

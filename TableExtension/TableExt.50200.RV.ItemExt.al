@@ -109,6 +109,13 @@ tableextension 50200 "RV ITEM" extends "Item"
             Description = 'FDDXXX';
             TableRelation = "User Setup";
         }
+        field(50604; "CS Consumption Location Code"; Code[10])
+        {
+            Caption = 'Consumption Location Code';
+            DataClassification = CustomerContent;
+            TableRelation = Location where("Use As In-Transit" = const(false));
+            ToolTip = 'Specifies the location from which this item is consumed when it is a component of a production order or planning line. If blank, the standard logic (SKU / Manufacturing Setup Components at Location) applies.';
+        }
     }
     trigger OnBeforeModify()
     begin

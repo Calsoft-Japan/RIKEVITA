@@ -1,0 +1,113 @@
+page 50413 "RV Inventory Monitoring Temp"
+{
+    ApplicationArea = All;
+    Caption = 'Inventory Monitoring Temp';
+    PageType = Card;
+    UsageCategory = lists;
+    Permissions = tabledata "Warehouse Entry" = m;
+
+    layout
+    {
+        area(Content)
+        {
+            group(General)
+            {
+                Caption = 'General';
+
+                field("Inventory Valuation Date"; InventoryValuationDate)
+                {
+                    ToolTip = 'Specifies the value of the Starting Date field.', Comment = '%';
+                }
+                field("Location Filter"; LocationFilter)
+                {
+                    ToolTip = 'Specifies the value of the Location Filter field.', Comment = '%';
+                    trigger OnLookup(var Text: Text): Boolean
+                    var
+                        LocationList: Page "Location List";
+                    begin
+                        Clear(LocationList);
+                        LocationList.LookupMode(true);
+                        if LocationList.RunModal() = Action::LookupOK then begin
+                            Text := LocationList.GetSelectionFilter();
+                            exit(true);
+                        end else
+                            exit(false);
+                    end;
+
+                }
+                field("Shortcut Dimension 1 Code"; ShortcutDimension1Code)
+                {
+                    CaptionClass = '1,2,1';
+                    ToolTip = 'Specifies the value of the Site field.', Comment = '%';
+                    TableRelation = "Dimension Value".Code where("Global Dimension No." = const(1),
+                                                          Blocked = const(false));
+                }
+                field("Shortcut Dimension 2 Code"; ShortcutDimension2Code)
+                {
+                    CaptionClass = '1,2,2';
+                    ToolTip = 'Specifies the value of the Inventory Owner Code field.', Comment = '%';
+                    TableRelation = "Dimension Value".Code where("Global Dimension No." = const(2),
+                                                          Blocked = const(false));
+                }
+                /*
+                field("Stock Status"; Rec."Stock Status")
+                {
+                    ToolTip = 'Specifies the value of the Stock Status field.', Comment = '%';
+                }*/
+
+                field("Item Filter"; ItemFilter)
+                {
+                    caption = 'Item Filter';
+                    ToolTip = 'Specifies the value of the Item Filter field.', Comment = '%';
+                    applicationarea = All;
+
+                    trigger OnLookup(var Text: Text): Boolean
+                    var
+                        ItemList: Page "Item List";
+                    begin
+                        Clear(ItemList);
+                        ItemList.LookupMode(true);
+                        if ItemList.RunModal() = Action::LookupOK then begin
+                            Text := ItemList.GetSelectionFilter();
+                            exit(true);
+                        end else
+                            exit(false);
+                    end;
+                }
+            }
+            Part(DeliverySchedulingLines; "RV.Stock Balance Lines Temp")
+            {
+                ApplicationArea = All;
+                Caption = 'Stock Lines';
+            }
+        }
+    }
+    actions
+    {
+        area(Processing)
+        {
+            action("Collect Data")
+            {
+                Caption = 'Collect Data';
+                ApplicationArea = All;
+                Image = InventoryCalculation;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedOnly = false;
+                trigger OnAction()
+                begin
+                    CurrPage.DeliverySchedulingLines.Page.SetHeaderFilter(
+                      InventoryValuationDate, ItemFilter, LocationFilter, ShortcutDimension1Code, ShortcutDimension2Code);
+                    CurrPage.DeliverySchedulingLines.Page.CollectData();
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
+    var
+        InventoryValuationDate: Date;
+        ItemFilter: Text;
+        LocationFilter: Text;
+        ShortcutDimension1Code: Text;
+        ShortcutDimension2Code: Text;
+}

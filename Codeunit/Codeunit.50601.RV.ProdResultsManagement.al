@@ -65,7 +65,34 @@ codeunit 50601 "RV Prod. Results Management"
         // ReqWkshName.Find('-');
     end;
 
+    procedure OpenJnlForProdOrder(ProductionOrder: Record "Production Order")
+    var
+        ProdResultsJnlBatch: Record "RV Prod. Results Journal Bat";
+        ProdResultJournalPage: Page "RV Prod. Result Journal Line";
+        BatchName: Code[10];
+    begin
+        ProductionOrder.TestField("No.");
+        if StrLen(ProductionOrder."No.") > MaxStrLen(ProdResultsJnlBatch.Name) then
+            Error(ProdOrderNoTooLongErr, ProductionOrder."No.", MaxStrLen(ProdResultsJnlBatch.Name));
+        BatchName := CopyStr(ProductionOrder."No.", 1, MaxStrLen(BatchName));
+
+        if not ProdResultsJnlBatch.Get(BatchName) then begin
+            ProdResultsJnlBatch.Init();
+            ProdResultsJnlBatch.Name := BatchName;
+            ProdResultsJnlBatch.Description := ProductionOrder.Description;
+            ProdResultsJnlBatch.Insert(true);
+
+            ProductionOrder."RV_Prod. Result Jnl Created" := true;
+            ProductionOrder.Modify();
+            Commit();
+        end;
+
+        ProdResultJournalPage.SetBatchName(BatchName);
+        ProdResultJournalPage.Run();
+    end;
+
     var
         Text004: Label 'DEFAULT';
         Text005: Label 'Default Journal';
+        ProdOrderNoTooLongErr: Label 'Production Order No. %1 cannot be used as a journal batch name because it exceeds %2 characters.', Comment = '%1 = Production Order No., %2 = max length';
 }

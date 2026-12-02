@@ -120,6 +120,55 @@ table 50506 "RV QC Line"
         {
             Caption = 'Comment';
         }
+        field(200; "FQC Order No."; Code[20])
+        {
+            Caption = 'Order No.';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header"."Order No." where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(201; "FQC Item No."; Code[20])
+        {
+            Caption = 'Item No.';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header"."Item No." where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(202; "FQC Item Description"; Text[150])
+        {
+            Caption = 'Item Description';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header"."Item Description" where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(203; "FQC Lot No."; Code[50])
+        {
+            Caption = 'Lot No.';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header"."Lot No." where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(204; "FQC Quantity"; Decimal)
+        {
+            Caption = 'Quantity';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header".Quantity where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(205; "FQC UOM"; Code[10])
+        {
+            Caption = 'UOM';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header".UOM where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
+        field(206; "FQC Location Code"; Code[10])
+        {
+            Caption = 'Location Code';
+            FieldClass = FlowField;
+            CalcFormula = lookup("RV QC Header"."Location Code" where("QC No." = field("QC No."), "QC Type" = field("QC Type")));
+            Editable = false;
+        }
     }
     keys
     {

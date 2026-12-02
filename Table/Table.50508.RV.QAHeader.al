@@ -125,6 +125,27 @@ table 50508 "RV QA Header"
         {
             Caption = 'Sales Order No.';
         }
+        field(28; "Item Description Option"; Option)
+        {
+            Caption = 'Item Description Option';
+            OptionMembers = "Product standard","Item Description","Customer Specification";
+        }
+        field(29; "Sales Order No Text"; Text[1000])
+        {
+            Caption = 'Sales Order No Text';
+        }
+        field(30; "Customer Item Reference"; Text[100])
+        {
+            Caption = 'Customer Item Reference';
+        }
+        field(31; "Date Calculation(Default)"; Enum "RV Date Calculation")
+        {
+            Caption = 'Date Calculation (Default)';
+        }
+        field(32; "Date Calculation (COA Report)"; Enum "RV Date Calculation")
+        {
+            Caption = 'Date Calculation (COA Report)';
+        }
         field(100; "Line No."; Integer)
         {
             Caption = 'Line No.';
@@ -189,6 +210,7 @@ table 50508 "RV QA Header"
     procedure ClearHeaderData()
     begin
         "Item No." := '';
+        "Lot No." := '';
         "Item Description" := '';
         "Ship-to Customer No." := '';
         "Ship-to Customer Name" := '';
@@ -202,8 +224,12 @@ table 50508 "RV QA Header"
         "QA Approved By" := '';
         "QA Checked Remark" := '';
         "QA Approved Remark" := '';
-        "item Reference Description" := '';
+        Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
+        "Item Reference Description" := '';
+        "Customer Item Reference" := '';
         "Sales Order No." := '';
+        Clear(Rec."Date Calculation(Default)");
+        Clear(Rec."Date Calculation (COA Report)");
     end;
 
     procedure ClearShipmentLotNo()
@@ -255,7 +281,69 @@ table 50508 "RV QA Header"
             Error(TextCheckErr);
     end;
 
+    procedure GetItemReferenceDescription()
+    var
+        ItemReference: Record "Item Reference";
+        ErrorMessage: Label 'Item Reference Description is not found for Item No. %1 and Customer No. %2';
+    begin
+        ItemReference.Reset();
+        ItemReference.SetRange("Item No.", Rec."Item No.");
+        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
+        ItemReference.SetFilter("Reference Type No.", '');
+        if ItemReference.FindFirst() then begin
+            Rec."Item Reference Description" := ItemReference.Description;
+        end else begin
+            Rec."Customer Item Reference" := '';
+        end;
+    end;
 
+    procedure GetCustomerItemReference()
+    var
+        ItemReference: Record "Item Reference";
+        ErrorMessage: Label 'Item Reference Description is not found for Item No. %1 and Customer No. %2';
+    begin
+        ItemReference.Reset();
+        ItemReference.SetRange("Item No.", Rec."Item No.");
+        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
+        ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
+        if ItemReference.FindFirst() then begin
+            Rec."Customer Item Reference" := ItemReference.Description;
+        end else begin
+            Rec."Customer Item Reference" := '';
+        end;
+    end;
+
+    procedure GetDateCalculation()
+    var
+        CustCOAReportSetting: Record "RV Cust. COA Report Setting";
+    begin
+        CustCOAReportSetting.Reset();
+        CustCOAReportSetting.SetRange("Customer No.", "Ship-to Customer No.");
+        CustCOAReportSetting.SetRange("Ship-to Code", "Ship-to Code");
+        if CustCOAReportSetting.FindFirst() then begin
+
+            Rec."Date Calculation(Default)" := CustCOAReportSetting."Date Calculation";
+            Rec."Date Calculation (COA Report)" := CustCOAReportSetting."Date Calculation";
+
+        end else begin
+            CustCOAReportSetting.Reset();
+            CustCOAReportSetting.SetRange("Customer No.", "Ship-to Customer No.");
+            CustCOAReportSetting.SetFilter("Ship-to Code", '=%1', '');
+            if CustCOAReportSetting.FindFirst() then begin
+
+                Rec."Date Calculation(Default)" := CustCOAReportSetting."Date Calculation";
+                Rec."Date Calculation (COA Report)" := CustCOAReportSetting."Date Calculation";
+
+            end else begin
+                if CustCOAReportSetting.get('', '') then begin //default setting
+                    Rec."Date Calculation(Default)" := CustCOAReportSetting."Date Calculation";
+                    Rec."Date Calculation (COA Report)" := CustCOAReportSetting."Date Calculation";
+                end else begin
+                    Error('Please Setup Cust. COA Report Setting.');
+                end;
+            end;
+        end;
+    end;
 
     procedure IsQAApproveAllowed()
     var
@@ -479,6 +567,9 @@ table 50508 "RV QA Header"
 
         if Rec."Ref. Order Type QA" = RefOrderTypeQA::"Posted Whse. Shipment" then begin
 
+            //for COA Report
+            Rec."Sales Order No Text" := CollectUniqueSalesOrderNo(Rec."Order No.", Rec."Ref. Order Type QA");
+
             PostedWhShipLine.SetRange("No.", Rec."Order No.");
             //1023-Zhao Begin
             PostedWhShipLine.SetRange("Line No.", Rec."Line No.");
@@ -494,6 +585,12 @@ table 50508 "RV QA Header"
                     Rec."Bill-to Customer No." := SalesShipmentHeader."Bill-to Customer No.";
                     Rec."Bill-to Customer name" := SalesShipmentHeader."Bill-to name";
                 end;
+
+                Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
+                GetItemReferenceDescription();
+                GetCustomerItemReference();
+                GetDateCalculation();
+                /*
                 ItemReference.reset;
                 ItemReference.SetRange("Item No.", PostedWhShipLine."Item No.");
                 ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
@@ -502,6 +599,10 @@ table 50508 "RV QA Header"
                     Rec."Item Reference Description" := ItemReference.Description
                 else
                     Rec."Item Reference Description" := '';
+
+                Rec."Customer Item Reference" := Rec."Item Reference Description";
+                */
+
                 if PostedWhShipHeader.Get(Rec."Order No.") then
                     Rec."Final Destination" := PostedWhShipHeader."RV_Final Destination";
 
@@ -560,6 +661,9 @@ table 50508 "RV QA Header"
 
         end else if Rec."Ref. Order Type QA" = RefOrderTypeQA::"Warehouse Shipment" then begin
 
+            //for COA Report
+            Rec."Sales Order No Text" := CollectUniqueSalesOrderNo(Rec."Order No.", Rec."Ref. Order Type QA");
+
             WhShipline.Reset();
             WhShipline.SetRange("No.", Rec."Order No.");
             WhShipline.SetRange("Line No.", Rec."Line No.");
@@ -575,6 +679,12 @@ table 50508 "RV QA Header"
                     Rec."Bill-to Customer No." := SalesHeader."Bill-to Customer No.";
                     Rec."Bill-to Customer name" := SalesHeader."Bill-to name";
                 end;
+
+                Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
+                GetItemReferenceDescription();
+                GetCustomerItemReference();
+                GetDateCalculation();
+                /*
                 ItemReference.reset;
                 ItemReference.SetRange("Item No.", WhShipline."Item No.");
                 ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
@@ -583,6 +693,10 @@ table 50508 "RV QA Header"
                     Rec."Item Reference Description" := ItemReference.Description
                 else
                     Rec."Item Reference Description" := '';
+
+                Rec."Customer Item Reference" := Rec."Item Reference Description";
+                */
+
                 if WhShipHeader.Get(Rec."Order No.") then
                     Rec."Final Destination" := WhShipHeader."RV_Final Destination";
 
@@ -668,5 +782,43 @@ table 50508 "RV QA Header"
                 rec."Sales Order No." += ',' + SaleOrderNo;
         end;
         Rec.Modify();
+    end;
+
+    procedure CollectUniqueSalesOrderNo(ParNO: Code[20]; RefOrderTypeQA: Enum "RV Ref. Order Type QA") SalesOrderNoText: Text
+    var
+        //QAShipmentLotNo: Record "RV QA Shipment Lot No.";
+        PostedWhShipLine: Record "Posted Whse. Shipment Line";
+        WhShipline: Record "Warehouse Shipment line";
+        SalesOrderNoList: List of [Code[20]];
+        SONo: Code[20];
+        i: Integer;
+    begin
+        Clear(SalesOrderNoList);
+        if RefOrderTypeQA = RefOrderTypeQA::"Posted Whse. Shipment" then begin
+            PostedWhShipLine.SetRange("No.", ParNO);
+            if PostedWhShipLine.FindSet() then
+                repeat
+                    //Collect unique entries
+                    if not SalesOrderNoList.Contains(PostedWhShipLine."Source No.") then
+                        SalesOrderNoList.Add(PostedWhShipLine."Source No.");
+                until PostedWhShipLine.Next() = 0;
+        end else if RefOrderTypeQA = RefOrderTypeQA::"Warehouse Shipment" then begin
+            WhShipline.SetRange("No.", ParNO);
+            if WhShipline.FindSet() then
+                repeat
+                    //Collect unique entries
+                    if not SalesOrderNoList.Contains(WhShipline."Source No.") then
+                        SalesOrderNoList.Add(WhShipline."Source No.");
+                until WhShipline.Next() = 0;
+        end;
+
+        //Read and show each enique Customer No.
+        foreach SONo in SalesOrderNoList do begin
+            i += 1;
+            if i = 1 then
+                SalesOrderNoText := SONo
+            else
+                SalesOrderNoText += '/' + SONo;
+        end;
     end;
 }

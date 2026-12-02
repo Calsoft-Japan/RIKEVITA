@@ -11,7 +11,7 @@ page 50601 "RV Prod. Result Journal Line"
     UsageCategory = Tasks;
     AutoSplitKey = true;
     DelayedInsert = true;
-    SaveValues = true;
+    // SaveValues = true;
 
     layout
     {
@@ -121,6 +121,7 @@ page 50601 "RV Prod. Result Journal Line"
                         case rec."Data Type" of
                             rec."Data Type"::"Adjust Consumption",
                             rec."Data Type"::"Planned Consumption",
+                            rec."Data Type"::"By-Product Output",
                             rec."Data Type"::"Recycle Consumption":
                                 begin
 
@@ -131,19 +132,14 @@ page 50601 "RV Prod. Result Journal Line"
                                     recTrackingSpec."Item No." := Rec."Item No.";
                                     recTrackingSpec."Location Code" := Rec."Location Code";
                                     recTrackingSpec."Variant Code" := Rec."Variant Code";
-                                    recTrackingSpec."Bin Code" := Rec."Bin Code";
                                     recTrackingSpec."Qty. per Unit of Measure" := Rec."Qty. per Unit of Measure";
                                     recTrackingSpec.Insert();
 
-                                    AssistEditTrackingNo(recTrackingSpec,
-                                                        true,
-                                                        -1,
-                                                        "Item Tracking Type"::"Lot No.",
-                                                        0
-                                                        );
+                                    AssistEditLotAndBin(recTrackingSpec);
                                 end;
                             rec."Data Type"::"Adjust Output",
                             rec."Data Type"::"Planned Output":
+
                                 begin
                                     ProdLine.get(ProdLine.Status::Released, rec."Prod. Order No.", rec."Prod. Order Line No.");
                                     recTrackingSpec.DeleteAll();
@@ -152,18 +148,12 @@ page 50601 "RV Prod. Result Journal Line"
                                     recTrackingSpec."Item No." := Rec."Output Item No.";
                                     recTrackingSpec."Location Code" := ProdLine."Location Code";
                                     recTrackingSpec."Variant Code" := ProdLine."Variant Code";
-                                    recTrackingSpec."Bin Code" := ProdLine."Bin Code";
                                     recTrackingSpec."Qty. per Unit of Measure" := ProdLine."Qty. per Unit of Measure";
                                     recTrackingSpec."Source ID" := ProdLine."Prod. Order No.";
                                     recTrackingSpec."Source Prod. Order Line" := ProdLine."Line No.";
                                     recTrackingSpec.Insert();
 
-                                    AssistEditTrackingNo(recTrackingSpec,
-                                                        false,
-                                                        1,
-                                                        "Item Tracking Type"::"Lot No.",
-                                                        Rec.Quantity
-                                                        );
+                                    AssistEditLotAndBin(recTrackingSpec);
                                 end;
                         end;
                     end;
@@ -213,6 +203,7 @@ page 50601 "RV Prod. Result Journal Line"
                                         end;
                                     rec."Data Type"::"Adjust Consumption",
                                     rec."Data Type"::"Planned Consumption",
+                                    rec."Data Type"::"By-Product Output",
                                     rec."Data Type"::"Recycle Consumption":
                                         begin
                                             ILE.Reset();
@@ -276,6 +267,7 @@ page 50601 "RV Prod. Result Journal Line"
                                     end;
                                 end;
                             end;
+                            SetBinCodeAndExpireDateFromLot();
                         end;
                     end;
                 }
@@ -333,8 +325,15 @@ page 50601 "RV Prod. Result Journal Line"
                 var
                     ProdResultLine: Record "RV Prod. Result Journal Line";
                     CalcConsumption: Report "RV Calc. Consumption";
+                    ProdOrder: Record "Prod. Order Line";
                 begin
                     CalcConsumption.SetBatchName(CurrentJnlBatchName);
+
+                    ProdOrder.SetRange(status, ProdOrder.Status::Released);
+                    ProdOrder.SetRange("Prod. Order No.", CurrentJnlBatchName);
+                    if ProdOrder.findFirst then begin
+                        CalcConsumption.SetTableView(ProdOrder);
+                    end;
                     CalcConsumption.Run();
                 end;
             }
@@ -438,7 +437,7 @@ page 50601 "RV Prod. Result Journal Line"
 
     procedure SetPageEditable()
     begin
-        if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output"] then begin
+        if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output", rec."Data Type"::"By-Product Output"] then begin
             OutputCanEdit := false;
             HideScrapQty := false;
             ScrapCanEdit := true;
@@ -515,6 +514,11 @@ page 50601 "RV Prod. Result Journal Line"
         HideScrapQty: Boolean;
         ScrapCanEdit: Boolean;
 
+    procedure SetBatchName(NewBatchName: Code[10])
+    begin
+        CurrentJnlBatchName := NewBatchName;
+    end;
+
     local procedure CurrentJnlBatchNameOnAfterValidate()
     begin
         CurrPage.SaveRecord();
@@ -532,6 +536,262 @@ page 50601 "RV Prod. Result Journal Line"
             exit(SearchSupply);
 
         exit(recTrackingSpec."Source Subtype" = 0);
+    end;
+
+    local procedure AssistEditLotAndBin(TempTrackingSpecification: Record "Tracking Specification" temporary)
+    var
+        TempLotBinLookup: Record "RV Lot Bin Lookup" temporary;
+        LotNoInfo: Record "Lot No. Information";
+        LotBinLookup: Page "RV Lot Bin Lookup";
+        LocationMismatchErr: Label 'The journal location %1 does not match the lot lookup location %2.', Comment = '%1 = journal location, %2 = lookup location';
+    begin
+        BuildLotBinLookup(TempTrackingSpecification, TempLotBinLookup);
+        TempLotBinLookup.SetCurrentKey("Expiration Date", "Lot No.", "Bin Code");
+        if TempLotBinLookup.FindFirst() then;
+        LotBinLookup.SetEntries(TempLotBinLookup);
+        LotBinLookup.LookupMode(true);
+        if LotBinLookup.RunModal() <> Action::LookupOK then
+            exit;
+
+        LotBinLookup.GetRecord(TempLotBinLookup);
+        if TempLotBinLookup."Lot No." = '' then
+            exit;
+        if Rec."Location Code" <> TempTrackingSpecification."Location Code" then
+            Error(LocationMismatchErr, Rec."Location Code", TempTrackingSpecification."Location Code");
+        Rec."Lot No." := TempLotBinLookup."Lot No.";
+        Rec."Bin Code" := TempLotBinLookup."Bin Code";
+        if LotNoInfo.Get(TempTrackingSpecification."Item No.", TempTrackingSpecification."Variant Code", TempLotBinLookup."Lot No.") then begin
+            Rec."Manufacturing Date" := LotNoInfo."RV_Manufacture Date";
+            if Rec."Manufacturing Date" = 0D then
+                Rec."Manufacturing Date" := Today;
+            Rec."Expire Date" := TempLotBinLookup."Expiration Date";
+        end;
+        Rec.Modify();
+    end;
+
+    local procedure SetBinCodeAndExpireDateFromLot()
+    var
+        ItemTrackingSetup: Record "Item Tracking Setup";
+        LotItemTrackingMgt: Codeunit "Item Tracking Management";
+        LotBinQuantity: Query "RV Lot Bin Quantity";
+        LotItemNo: Code[20];
+        FirstBinCode: Code[20];
+        FirstBinEntryNo: Integer;
+        ExpirationDate: Date;
+        CurrentBinHasLot: Boolean;
+        EntriesExist: Boolean;
+    begin
+        if Rec."Lot No." = '' then
+            exit;
+        if Rec."Data Type" in [Rec."Data Type"::"Adjust Output", Rec."Data Type"::"Planned Output", Rec."Data Type"::"By-Product Output"] then
+            LotItemNo := Rec."Output Item No."
+        else
+            LotItemNo := Rec."Item No.";
+        if LotItemNo = '' then
+            exit;
+
+        LotBinQuantity.SetRange(ItemNo, LotItemNo);
+        LotBinQuantity.SetRange(VariantCode, Rec."Variant Code");
+        LotBinQuantity.SetRange(LocationCode, Rec."Location Code");
+        LotBinQuantity.SetRange(LotNo, Rec."Lot No.");
+        LotBinQuantity.Open();
+        while LotBinQuantity.Read() do
+            if (LotBinQuantity.QuantityBase > 0) and (LotBinQuantity.BinCode <> '') then begin
+                if (FirstBinCode = '') or (LotBinQuantity.MinEntryNo < FirstBinEntryNo) then begin
+                    FirstBinCode := LotBinQuantity.BinCode;
+                    FirstBinEntryNo := LotBinQuantity.MinEntryNo;
+                end;
+                if LotBinQuantity.BinCode = Rec."Bin Code" then
+                    CurrentBinHasLot := true;
+            end;
+        LotBinQuantity.Close();
+
+        // Keep a user-entered bin if it already holds the lot; otherwise default to the stocked bin with the smallest Warehouse Entry No.
+        if (FirstBinCode <> '') and not CurrentBinHasLot then
+            Rec."Bin Code" := FirstBinCode;
+
+        ItemTrackingSetup."Lot No." := Rec."Lot No.";
+        ExpirationDate := LotItemTrackingMgt.ExistingExpirationDate(LotItemNo, Rec."Variant Code", ItemTrackingSetup, false, EntriesExist);
+        if ExpirationDate <> 0D then
+            Rec."Expire Date" := ExpirationDate;
+    end;
+
+    local procedure BuildLotBinLookup(TempTrackingSpecification: Record "Tracking Specification" temporary; var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary)
+    var
+        ItemTrackingSetup: Record "Item Tracking Setup";
+        TempSummaryTrackingSpec: Record "Tracking Specification" temporary;
+        LotBinQuantity: Query "RV Lot Bin Quantity";
+        ExpirationDate: Date;
+        LastLotNo: Code[50];
+        EntryNo: Integer;
+        EntriesExist: Boolean;
+        LotRequestedQty: Decimal;
+        LotPendingQty: Decimal;
+    begin
+        TempLotBinLookup.Reset();
+        TempLotBinLookup.DeleteAll();
+
+        // Same lot-level data set as the standard Item Tracking Summary page.
+        TempSummaryTrackingSpec := TempTrackingSpecification;
+        RetrieveLookupData(TempSummaryTrackingSpec, true);
+
+        LotBinQuantity.SetRange(ItemNo, TempTrackingSpecification."Item No.");
+        LotBinQuantity.SetRange(VariantCode, TempTrackingSpecification."Variant Code");
+        LotBinQuantity.SetRange(LocationCode, TempTrackingSpecification."Location Code");
+        LotBinQuantity.SetFilter(LotNo, '<>%1', '');
+        LotBinQuantity.Open();
+        while LotBinQuantity.Read() do
+            if LotBinQuantity.QuantityBase > 0 then begin
+                // Rows are ordered by Lot No., so the expiration date is looked up once per lot.
+                if LotBinQuantity.LotNo <> LastLotNo then begin
+                    LastLotNo := LotBinQuantity.LotNo;
+                    Clear(ItemTrackingSetup);
+                    ItemTrackingSetup."Lot No." := LastLotNo;
+                    ExpirationDate := ItemTrackingMgt.ExistingExpirationDate(
+                        TempTrackingSpecification."Item No.", TempTrackingSpecification."Variant Code", ItemTrackingSetup, false, EntriesExist);
+
+                    TempGlobalEntrySummary.Reset();
+                    TempGlobalEntrySummary.SetRange("Serial No.", '');
+                    TempGlobalEntrySummary.SetRange("Lot No.", LastLotNo);
+                    TempGlobalEntrySummary.CalcSums("Total Requested Quantity", "Current Pending Quantity");
+                    LotRequestedQty := TempGlobalEntrySummary."Total Requested Quantity";
+                    // Pending consumption rows are not represented in Reservation Entry until posting.
+                    LotRequestedQty += GetOtherJournalRequestedQty(
+                        TempTrackingSpecification."Item No.",
+                        TempTrackingSpecification."Variant Code",
+                        TempTrackingSpecification."Location Code",
+                        LastLotNo);
+                    LotPendingQty := TempGlobalEntrySummary."Current Pending Quantity";
+                end;
+                EntryNo += 1;
+                TempLotBinLookup.Init();
+                TempLotBinLookup."Entry No." := EntryNo;
+                TempLotBinLookup."Lot No." := LotBinQuantity.LotNo;
+                TempLotBinLookup."Bin Code" := LotBinQuantity.BinCode;
+                TempLotBinLookup."Quantity (Base)" := LotBinQuantity.QuantityBase;
+                TempLotBinLookup."Expiration Date" := ExpirationDate;
+                TempLotBinLookup."Whse. Entry No." := LotBinQuantity.MinEntryNo;
+                TempLotBinLookup."Total Quantity" := LotBinQuantity.QuantityBase;
+                // Lot-level values for now; AllocateLotQtyToBins splits them per bin.
+                TempLotBinLookup."Total Requested Quantity" := LotRequestedQty;
+                TempLotBinLookup."Current Pending Quantity" := LotPendingQty;
+                TempLotBinLookup.Insert();
+            end;
+        LotBinQuantity.Close();
+        TempGlobalEntrySummary.Reset();
+
+        AllocateLotQtyToBins(TempLotBinLookup);
+    end;
+
+    local procedure GetOtherJournalRequestedQty(ItemNo: Code[20]; VariantCode: Code[10]; LocationCode: Code[20]; LotNo: Code[50]): Decimal
+    var
+        OtherJournalLine: Record "RV Prod. Result Journal Line";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        TotalRequestedQty: Decimal;
+        UnitOfMeasureNotFoundErr: Label 'Unit of measure %1 is not set up for item %2 on journal line %3 in batch %4.';
+    begin
+        OtherJournalLine.SetRange("Item No.", ItemNo);
+        OtherJournalLine.SetRange("Variant Code", VariantCode);
+        OtherJournalLine.SetRange("Location Code", LocationCode);
+        OtherJournalLine.SetRange("Lot No.", LotNo);
+        OtherJournalLine.SetFilter(
+            "Data Type",
+            '%1|%2|%3',
+            OtherJournalLine."Data Type"::"Planned Consumption",
+            OtherJournalLine."Data Type"::"Adjust Consumption",
+            OtherJournalLine."Data Type"::"Recycle Consumption");
+
+        if OtherJournalLine.FindSet() then
+            repeat
+                if (OtherJournalLine."Batch Name" <> Rec."Batch Name") or
+                   (OtherJournalLine."Journal Line No." <> Rec."Journal Line No.")
+                then begin
+                    if OtherJournalLine.Quantity <> 0 then begin
+                        if not ItemUnitOfMeasure.Get(ItemNo, OtherJournalLine.UOM) then
+                            Error(
+                                UnitOfMeasureNotFoundErr,
+                                OtherJournalLine.UOM,
+                                ItemNo,
+                                OtherJournalLine."Journal Line No.",
+                                OtherJournalLine."Batch Name");
+
+                        TotalRequestedQty += Abs(OtherJournalLine.Quantity) * ItemUnitOfMeasure."Qty. per Unit of Measure";
+                    end;
+                end;
+            until OtherJournalLine.Next() = 0;
+
+        exit(TotalRequestedQty);
+    end;
+
+    local procedure AllocateLotQtyToBins(var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary)
+    var
+        CurrLotNo: Code[50];
+        RemainingRequestedQty: Decimal;
+        RemainingPendingQty: Decimal;
+        BinRequestedQty: Decimal;
+        BinPendingQty: Decimal;
+        IsFirstRow: Boolean;
+    begin
+        // Reservation entries carry no bin, so the lot's requested and pending quantities are
+        // filled into its bins in Warehouse Entry No. order, up to each bin's quantity.
+        // Any remainder goes to the lot's last bin, so the bins always add up to the lot total.
+        TempLotBinLookup.Reset();
+        TempLotBinLookup.SetCurrentKey("Lot No.", "Whse. Entry No.");
+        IsFirstRow := true;
+        if TempLotBinLookup.FindSet() then
+            repeat
+                if IsFirstRow or (TempLotBinLookup."Lot No." <> CurrLotNo) then begin
+                    if not IsFirstRow then
+                        AddRemainderToLastBin(TempLotBinLookup, CurrLotNo, RemainingRequestedQty, RemainingPendingQty);
+                    IsFirstRow := false;
+                    CurrLotNo := TempLotBinLookup."Lot No.";
+                    RemainingRequestedQty := TempLotBinLookup."Total Requested Quantity";
+                    RemainingPendingQty := TempLotBinLookup."Current Pending Quantity";
+                end;
+                BinRequestedQty := MinValue(RemainingRequestedQty, TempLotBinLookup."Total Quantity");
+                BinPendingQty := MinValue(RemainingPendingQty, MaxValue(TempLotBinLookup."Total Quantity" - BinRequestedQty, 0));
+                RemainingRequestedQty -= BinRequestedQty;
+                RemainingPendingQty -= BinPendingQty;
+                TempLotBinLookup."Total Requested Quantity" := BinRequestedQty;
+                TempLotBinLookup."Current Pending Quantity" := BinPendingQty;
+                TempLotBinLookup."Total Available Quantity" := TempLotBinLookup."Total Quantity" - BinRequestedQty - BinPendingQty;
+                TempLotBinLookup.Modify();
+            until TempLotBinLookup.Next() = 0;
+        if not IsFirstRow then
+            AddRemainderToLastBin(TempLotBinLookup, CurrLotNo, RemainingRequestedQty, RemainingPendingQty);
+        TempLotBinLookup.Reset();
+    end;
+
+    local procedure AddRemainderToLastBin(var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary; LotNo: Code[50]; RemainingRequestedQty: Decimal; RemainingPendingQty: Decimal)
+    var
+        TempLastBin: Record "RV Lot Bin Lookup" temporary;
+    begin
+        if (RemainingRequestedQty = 0) and (RemainingPendingQty = 0) then
+            exit;
+        TempLastBin.Copy(TempLotBinLookup, true);
+        TempLastBin.Reset();
+        TempLastBin.SetCurrentKey("Lot No.", "Whse. Entry No.");
+        TempLastBin.SetRange("Lot No.", LotNo);
+        if not TempLastBin.FindLast() then
+            exit;
+        TempLastBin."Total Requested Quantity" += RemainingRequestedQty;
+        TempLastBin."Current Pending Quantity" += RemainingPendingQty;
+        TempLastBin."Total Available Quantity" := TempLastBin."Total Quantity" - TempLastBin."Total Requested Quantity" - TempLastBin."Current Pending Quantity";
+        TempLastBin.Modify();
+    end;
+
+    local procedure MinValue(Value1: Decimal; Value2: Decimal): Decimal
+    begin
+        if Value1 < Value2 then
+            exit(Value1);
+        exit(Value2);
+    end;
+
+    local procedure MaxValue(Value1: Decimal; Value2: Decimal): Decimal
+    begin
+        if Value1 > Value2 then
+            exit(Value1);
+        exit(Value2);
     end;
 
     procedure AssistEditTrackingNo(var TempTrackingSpecification: Record "Tracking Specification" temporary; SearchForSupply: Boolean; CurrentSignFactor: Integer; LookupMode: Enum "Item Tracking Type"; MaxQuantity: Decimal)
@@ -577,7 +837,8 @@ page 50601 "RV Prod. Result Journal Line"
                         ProdBomLine."Bin Code", ProdBomLine."Qty. per Unit of Measure", ProdBomLine."Qty. Rounding Precision (Base)");
                 end;
             ProdResultLine."Data Type"::"Adjust Output",
-            ProdResultLine."Data Type"::"Planned Output":
+            ProdResultLine."Data Type"::"Planned Output",
+            ProdResultLine."Data Type"::"By-Product Output":
                 begin
                     ProdLine.get(ProdLine.Status::Released, ProdResultLine."Prod. Order No.", ProdResultLine."Prod. Order Line No.");
                     TrackingSpecification.SetItemData(

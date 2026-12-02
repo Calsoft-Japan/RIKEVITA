@@ -72,6 +72,13 @@ pageextension 50200 "RV Item Card Ext" extends "Item Card"
             }
 
         }
+        addafter("Flushing Method")
+        {
+            field("CS Consumption Location Code"; Rec."CS Consumption Location Code")
+            {
+                ApplicationArea = Manufacturing;
+            }
+        }
     }
 
     actions

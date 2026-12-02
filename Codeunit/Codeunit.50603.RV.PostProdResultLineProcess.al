@@ -59,7 +59,8 @@ codeunit 50603 "RV Post Prod Result Line Proc."
                     end;
                 ProdResultJournalLine."Data Type"::"Adjust Consumption",
                 ProdResultJournalLine."Data Type"::"Planned Consumption",
-                ProdResultJournalLine."Data Type"::"Recycle Consumption":
+                ProdResultJournalLine."Data Type"::"Recycle Consumption",
+                ProdResultJournalLine."Data Type"::"By-Product Output":
                     begin
                         if ProdResultJournalLine.Quantity <> 0 then begin
                             CreateConsumptionJnlLine();
@@ -292,7 +293,10 @@ codeunit 50603 "RV Post Prod Result Line Proc."
         ItemJnlLine.Validate("Item No.", ProdResultJournalLine."Item No.");
         ItemJnlLine.Validate("Unit of Measure Code", ProdResultJournalLine.UOM);
         ItemJnlLine.Description := ProdOrderComp.Description;
-        ItemJnlLine.Validate(Quantity, ProdResultJournalLine.Quantity);
+        if ProdResultJournalLine."Data Type" = ProdResultJournalLine."Data Type"::"By-Product Output" then
+            ItemJnlLine.Validate(Quantity, -1 * ProdResultJournalLine.Quantity)
+        else
+            ItemJnlLine.Validate(Quantity, ProdResultJournalLine.Quantity);
 
         ProdOrderComp.Reset();
         ProdOrderComp.SetCurrentKey(Status, "Prod. Order No.", "Routing Link Code");
@@ -351,6 +355,89 @@ codeunit 50603 "RV Post Prod Result Line Proc."
     begin
     end;
 
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Create Prod. Order Lines", 'OnAfterInitProdOrderLine', '', false, false)]
+    local procedure SetProdOrderLineBinCodeFromItemLocationRoutingBin(
+        var ProdOrderLine: Record "Prod. Order Line";
+        ProdOrder: Record "Production Order";
+        SalesLine: Record "Sales Line")
+    var
+        ItemLocationRoutingBin: Record "RV Item Location Routing Bin";
+    begin
+        if ItemLocationRoutingBin.Get(
+            ProdOrderLine."Item No.",
+            ProdOrderLine."Location Code",
+            ProdOrderLine."Routing No.")
+        then
+            if ItemLocationRoutingBin."Bin Code" <> '' then
+                ProdOrderLine.Validate("Bin Code", ItemLocationRoutingBin."Bin Code");
+    end;
+
+    // 1) 生产订单刷新（Calculate Prod. Order）
+    //    事件位于标准赋值 "Location Code" := SKU."Components at Location" 之后、
+    //    取组件SKU（冲销方式）和 GetDefaultBin 之前，因此冲销方式和库位都会按新仓库重新计算。
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Calculate Prod. Order", 'OnTransferBOMProcessItemOnBeforeGetPlanningParameters', '', false, false)]
+    local procedure SetLocationOnProdOrderRefresh(var ProdOrderComponent: Record "Prod. Order Component"; ProductionBOMLine: Record "Production BOM Line"; StockkeepingUnit: Record "Stockkeeping Unit")
+    var
+        LocationCode: Code[10];
+    begin
+        if not GetConsumptionLocation(ProdOrderComponent."Item No.", LocationCode) then
+            exit;
+        ProdOrderComponent.validate("Location Code", LocationCode);
+    end;
+    // 优先级：物料卡 "CS Consumption Location Code"（非空时）
+    //        > 标准逻辑（成品SKU / 制造设置 Components at Location / 订单行仓库）
+
+    procedure GetConsumptionLocation(ItemNo: Code[20]; var LocationCode: Code[10]): Boolean
+    var
+        Item: Record Item;
+    begin
+        if ItemNo = '' then
+            exit(false);
+        if not Item.Get(ItemNo) then
+            exit(false);
+        if not Item.IsInventoriableType() then
+            exit(false);
+        if Item."CS Consumption Location Code" = '' then
+            exit(false);
+        LocationCode := Item."CS Consumption Location Code";
+        exit(true);
+    end;
+
+    // 2) MPS / MRP 计划（Planning Line Management）
+    //    此事件在标准已按原仓库取完组件SKU冲销方式之后触发，因此需要按新仓库重取冲销方式。
+    //    事件之后标准会调用 PlanningComponent.GetDefaultBin()，库位按新仓库计算。
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Mfg. Planning Line Management", 'OnTransferBOMOnBeforeGetDefaultBin', '', false, false)]
+    local procedure SetLocationOnPlanning(var PlanningComponent: Record "Planning Component"; var ProductionBOMLine: Record "Production BOM Line"; RequisitionLine: Record "Requisition Line"; var StockkeepingUnit: Record "Stockkeeping Unit")
+    var
+        CompSKU: Record "Stockkeeping Unit";
+        PlanningGetParameters: Codeunit "Planning-Get Parameters";
+        LocationCode: Code[10];
+    begin
+        if not GetConsumptionLocation(PlanningComponent."Item No.", LocationCode) then
+            exit;
+        PlanningComponent.Validate("Location Code", LocationCode);
+        PlanningGetParameters.AtSKU(CompSKU, PlanningComponent."Item No.", PlanningComponent."Variant Code", LocationCode);
+        PlanningComponent.validate("Flushing Method", CompSKU."Flushing Method");
+    end;
+    // 3) 在生产订单组件页面手工新增组件时
+    [EventSubscriber(ObjectType::Table, Database::"Prod. Order Component", 'OnValidateItemNoOnAfterUpdateUOMFromItem', '', false, false)]
+    local procedure SetLocationOnManualComponent(var ProdOrderComponent: Record "Prod. Order Component")
+    var
+        LocationCode: Code[10];
+    begin
+        if not GetConsumptionLocation(ProdOrderComponent."Item No.", LocationCode) then
+            exit;
+        ProdOrderComponent.Validate("Location Code", LocationCode);
+    end;
+    // 3) 在生产订单组件页面手工新增组件时
+    [EventSubscriber(ObjectType::Table, Database::"Planning Component", 'OnBeforeInsertEvent', '', false, false)]
+    local procedure Insert99000862()
+    var
+        IsHandled: Boolean;
+    begin
+        IsHandled := true;
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"WMS Management", 'OnBeforeConfirmExceededCapacity', '', false, false)]
     local procedure WMSMgtOnBeforeConfirmExceededCapacity(var IsHandled: Boolean)
     begin
@@ -361,6 +448,12 @@ codeunit 50603 "RV Post Prod Result Line Proc."
     local procedure LotNoInfoOnBeforeInsert(var Rec: Record "Lot No. Information")
     var
         IsHandled: Boolean;
+    begin
+        IsHandled := true;
+    end;
+
+    [EventSubscriber(ObjectType::Table, database::"Item Journal Line", OnBinCodeOnCheckProdOrderCompBinCodeCheckNeeded, '', false, false)]
+    local procedure OnBinCodeOnCheckProdOrderCompBinCodeCheckNeeded(var IsHandled: Boolean)
     begin
         IsHandled := true;
     end;

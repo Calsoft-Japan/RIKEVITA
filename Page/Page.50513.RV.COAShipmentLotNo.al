@@ -20,7 +20,7 @@ page 50513 "RV COA ShipmentLotNo"
         {
             part(SubCOACard; "RV COA Card Subform")
             {
-                Caption = ' ';
+                Caption = 'General';
                 ApplicationArea = All;
                 SubPageLink = "COA No." = field("COA No.");
                 UpdatePropagation = Both;

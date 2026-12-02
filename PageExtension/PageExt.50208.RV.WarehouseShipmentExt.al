@@ -49,9 +49,9 @@ pageextension 50208 "RV WarehouseShipmentExt" extends "Warehouse Shipment"
                     Description = 'FDD019';
                 }
             }
-            group(ARC)// New requirements
+            group(ACR)// New requirements
             {
-                Caption = 'ARC';
+                Caption = 'ACR';
                 field("Additional Label Requirement"; Rec."RV_AdditionalLabelRequirement")
                 {
                     ApplicationArea = All;

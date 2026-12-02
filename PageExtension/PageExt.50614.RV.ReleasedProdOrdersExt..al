@@ -26,6 +26,12 @@ pageextension 50614 "RV Released Production Orders" extends "Released Production
                 Editable = false;
                 Description = 'FDD011';
             }
+            field("Prod. Result Journal Created Flag"; Rec."RV_Prod. Result Jnl Created")
+            {
+                ApplicationArea = All;
+                Editable = false;
+                Description = 'FDD011';
+            }
         }
     }
     actions
@@ -68,6 +74,27 @@ pageextension 50614 "RV Released Production Orders" extends "Released Production
                     end;
                 }
             }
+        }
+        addlast(processing)
+        {
+            action("RV Create Prod. Result Journal")
+            {
+                ApplicationArea = Manufacturing;
+                Caption = 'Create Prod. Result Journal';
+                Image = OutputJournal;
+                ToolTip = 'Open the Prod. Result Journal using a batch named after the selected production order. The batch is created if it does not exist.';
+
+                trigger OnAction()
+                var
+                    RVProdResultsMgt: Codeunit "RV Prod. Results Management";
+                begin
+                    RVProdResultsMgt.OpenJnlForProdOrder(Rec);
+                end;
+            }
+        }
+        addlast(Category_Process)
+        {
+            actionref(RVCreateProdResultJournal_Promoted; "RV Create Prod. Result Journal") { }
         }
         addlast(Promoted)
         {

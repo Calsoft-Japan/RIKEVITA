@@ -72,8 +72,9 @@ table 50602 "RV Pst. Prod. Res. Jnl. Line"
             Caption = 'UOM';
             TableRelation = IF ("Data Type" = CONST("Planned Output")) "Item Unit of Measure".code where("Item No." = FIELD("Output Item No."))
             ELSE IF ("Data Type" = CONST("Adjust Output")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Output Item No."))
-            ELSE IF ("Data Type" = CONST("Planned Consumption")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Output Item No."))
-            ELSE IF ("Data Type" = CONST("Adjust Consumption")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Output Item No."));
+            ELSE IF ("Data Type" = CONST("By-Product Output")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Item No."))
+            ELSE IF ("Data Type" = CONST("Planned Consumption")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Item No."))
+            ELSE IF ("Data Type" = CONST("Adjust Consumption")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Item No."));
         }
         field(13; "Lot No."; Code[50])
         {
@@ -117,12 +118,12 @@ table 50602 "RV Pst. Prod. Res. Jnl. Line"
         field(23; "Bin Code"; Code[20])
         {
             Caption = 'Bin Code';
-            TableRelation = if ("Data Type" = filter("Planned Output" | "Adjust Output"),
+            TableRelation = if ("Data Type" = filter("Planned Output" | "Adjust Output" | "By-Product Output"),
                                 Quantity = filter(>= 0)) Bin.Code
                                 where("Location Code" = field("Location Code"),
                                 "Item Filter" = field("Item No."))
             else
-            if ("Data Type" = filter("Planned Output" | "Adjust Output"),
+            if ("Data Type" = filter("Planned Output" | "Adjust Output" | "By-Product Output"),
                               Quantity = filter(< 0)) "Bin Content"."Bin Code"
                               where("Location Code" = field("Location Code"),
                               "Item No." = field("Item No."))

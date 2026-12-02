@@ -27,7 +27,7 @@ report 50500 "RV_COA Report"
             column(SPECIFICATION_Caption; SPECIFICATION_Caption)
             {
             }
-            column(SalesOrderNoText; SalesOrderNoText)
+            column(SalesOrderNoText; "Sales Order No Text")
             {
             }
             column(ReportTitle; ReportTitle)
@@ -339,7 +339,18 @@ report 50500 "RV_COA Report"
                     if Number > 1 then begin
                         OutputNo += 1;
                     end;
+                    if ItemDescriptionOption = 0 then begin
 
+                        PRODUCTText := "QA Header"."Item reference Description";
+
+                    end else if ItemDescriptionOption = 1 then begin
+
+                        PRODUCTText := "QA Header"."Item Description";
+
+                    end else if ItemDescriptionOption = 2 then begin
+                        PRODUCTText := "QA Header"."Customer Item Reference";
+                    end;
+                    /*
                     if ItemDescriptionOption = 0 then begin
                         ItemReference.Reset();
                         ItemReference.SetRange("Item No.", "QA Header"."Item No.");
@@ -367,6 +378,7 @@ report 50500 "RV_COA Report"
                             Error(StrSubstNo(ErrorMessage, "QA Header"."Item No.", "QA Header"."Ship-to Customer No."));
                         end;
                     end;
+                    */
                 end;
 
                 trigger OnPreDataItem()
@@ -414,9 +426,6 @@ report 50500 "RV_COA Report"
 
                 QAShipmentLotNo.SetRange("COA No.", "COA No.");
 
-                //SalesOrderNoText
-                Clear(SalesOrderNoText);
-                CollectUniqueSalesOrderNo("COA No.");
                 CollectAllMARKSComment("COA No.");
                 CollectQCResourceGroupMARKS("QC Resource Group No.");
 
@@ -459,13 +468,15 @@ report 50500 "RV_COA Report"
                 Clear(DateWording_remarkText);
                 clear(FooterRemarkText);
 
+                DateCalculation := "QA Header"."Date Calculation (COA Report)";
+
                 CustCOAReportSetting.Reset();
                 CustCOAReportSetting.SetRange("Customer No.", "Ship-to Customer No.");
                 CustCOAReportSetting.SetRange("Ship-to Code", "Ship-to Code");
                 if CustCOAReportSetting.FindFirst() then begin
                     DisplayQuantityPerLot := CustCOAReportSetting."Display Quantity Per Lot.";
                     DisplayMethodCharsSpec := CustCOAReportSetting."Display Method&Chars Spec.";
-                    DateCalculation := CustCOAReportSetting."Date Calculation";
+                    //DateCalculation := CustCOAReportSetting."Date Calculation";
                     ExpiredDateCalclogic := CustCOAReportSetting."Expired Date Calc. logic";
                     //DateWording
                     if (CustCOAReportSetting."Date Wording" = DateWording::"Best Before Date") then begin
@@ -496,7 +507,7 @@ report 50500 "RV_COA Report"
                     if CustCOAReportSetting.FindFirst() then begin
                         DisplayQuantityPerLot := CustCOAReportSetting."Display Quantity Per Lot.";
                         DisplayMethodCharsSpec := CustCOAReportSetting."Display Method&Chars Spec.";
-                        DateCalculation := CustCOAReportSetting."Date Calculation";
+                        //DateCalculation := CustCOAReportSetting."Date Calculation";
                         ExpiredDateCalclogic := CustCOAReportSetting."Expired Date Calc. logic";
 
                         //DateWording
@@ -518,7 +529,7 @@ report 50500 "RV_COA Report"
 
                             DisplayQuantityPerLot := CustCOAReportSetting."Display Quantity Per Lot.";
                             DisplayMethodCharsSpec := CustCOAReportSetting."Display Method&Chars Spec.";
-                            DateCalculation := CustCOAReportSetting."Date Calculation";
+                            //DateCalculation := CustCOAReportSetting."Date Calculation";
                             ExpiredDateCalclogic := CustCOAReportSetting."Expired Date Calc. logic";
 
                             //DateWording
@@ -609,7 +620,6 @@ report 50500 "RV_COA Report"
     end;
 
     var
-
         QAShipmentLotNo: Record "RV QA Shipment Lot No.";
         UOMMgt: Codeunit "Unit of Measure Management";
 
@@ -634,7 +644,6 @@ report 50500 "RV_COA Report"
         LineQuantity: Text;
         QtyCalculated: Decimal;
         SPECIFICATIONText: Text;
-        SalesOrderNoText: Text;
         MARKSText: array[4] of Text;
         MARKSList: List of [Text];
         QCSpecResult: array[3] of Text[250];
@@ -665,32 +674,6 @@ report 50500 "RV_COA Report"
         ItemDescriptionOption: Option;
         ItemReference: Record "Item Reference";
         ErrorMessage: Label 'Please add Description in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
-
-    procedure CollectUniqueSalesOrderNo(ParCOANO: Code[20])
-    var
-        QAShipmentLotNo: Record "RV QA Shipment Lot No.";
-        SalesOrderNoList: List of [Code[20]];
-        SONo: Code[20];
-        i: Integer;
-    begin
-        QAShipmentLotNo.SetRange("COA No.", ParCOANO);
-        if QAShipmentLotNo.FindSet() then
-            repeat
-                //Collect unique entries
-                if not SalesOrderNoList.Contains(QAShipmentLotNo."Sales Order No.") then
-                    SalesOrderNoList.Add(QAShipmentLotNo."Sales Order No.");
-            until QAShipmentLotNo.Next() = 0;
-
-        //Read and show each enique Customer No.
-        foreach SONo in SalesOrderNoList do begin
-            i += 1;
-            if i = 1 then
-                SalesOrderNoText := SONo
-            else
-                SalesOrderNoText += '/' + SONo;
-
-        end;
-    end;
 
     procedure CollectAllMARKSComment(ParCOANO: Code[20])
     var
@@ -735,7 +718,6 @@ report 50500 "RV_COA Report"
             ResourceGroupMARKSText := 'This product contains the following antioxidants:';
     end;
 
-
     procedure GetQCExternalSpecDesc(NewQAHeader: Record "RV QA Header"; NewExternalQCResults: Record "RV QA External QC Results"; var Result: array[3] of Text[250])
     var
         ExternalSpecDescription: Record "RV External Spec. Description";
@@ -768,6 +750,11 @@ report 50500 "RV_COA Report"
         end;
     end;
 
+    procedure SetItemDescriptionOption(NewItemDescriptionOption: option)
+    begin
+        ItemDescriptionOption := NewItemDescriptionOption;
+    end;
+
     procedure ClearData()
     begin
         Clear(DateWordingText);
@@ -781,7 +768,6 @@ report 50500 "RV_COA Report"
         Clear(LineQuantity);
         Clear(QtyCalculated);
         Clear(SPECIFICATIONText);
-        Clear(SalesOrderNoText);
         Clear(MARKSText);
         Clear(MARKSList);
         Clear(FormatExpireDateText);

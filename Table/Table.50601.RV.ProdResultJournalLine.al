@@ -27,6 +27,7 @@ table 50601 "RV Prod. Result Journal Line"
             begin
                 if rec."Data Type" <> xrec."Data Type" then
                     InitializeLine();
+                ValidateNegativeQuantity();
             end;
         }
         field(5; "Prod. Order No."; Code[20])
@@ -60,6 +61,7 @@ table 50601 "RV Prod. Result Journal Line"
             var
                 item: Record Item;
                 ProdOrderLine: Record "Prod. Order Line";
+                ItemLocationRoutingBin: Record "RV Item Location Routing Bin";
                 T83: Record "item journal line";
             begin
                 if "Prod. Order No." = '' then
@@ -80,11 +82,16 @@ table 50601 "RV Prod. Result Journal Line"
                     if rec.uom = '' then
                         case "Data Type" of
                             "RV Prod. Results Data Type"::"Planned Output",
-                            "RV Prod. Results Data Type"::"Adjust Output":
+                            "RV Prod. Results Data Type"::"Adjust Output",
+                            "RV Prod. Results Data Type"::"By-Product Output":
                                 begin
                                     item.get("Output Item No.");
                                     "Output Item Description" := item."Description";
                                     Validate(rec."UOM", ProdOrderLine."Unit of Measure Code");
+                                    if ItemLocationRoutingBin.Get(ProdOrderLine."Item No.", ProdOrderLine."Location Code", ProdOrderLine."Routing No.") then
+                                        "Bin Code" := ItemLocationRoutingBin."Bin Code"
+                                    else
+                                        "Bin Code" := ProdOrderLine."Bin Code";
                                     // end;
                                 end;
                             "RV Prod. Results Data Type"::"Planned Consumption",
@@ -211,6 +218,7 @@ table 50601 "RV Prod. Result Journal Line"
                     rec."Lot No." := '';
                     rec."Expire Date" := 0D;
                 end;
+                ValidateNegativeQuantity();
             end;
         }
         field(11; "Scrap Quantity"; Decimal)
@@ -226,6 +234,8 @@ table 50601 "RV Prod. Result Journal Line"
             IF ("Data Type" = CONST("Planned Output")) "Item Unit of Measure".code where("Item No." = FIELD("Output Item No."))
             ELSE
             IF ("Data Type" = CONST("Adjust Output")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Output Item No."))
+            ELSE
+            IF ("Data Type" = CONST("By-Product Output")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Output Item No."))
             ELSE
             IF ("Data Type" = CONST("Planned Consumption")) "Item Unit of Measure".Code WHERE("Item No." = FIELD("Item No."))
             ELSE
@@ -257,7 +267,8 @@ table 50601 "RV Prod. Result Journal Line"
             begin
                 case rec."Data Type" of
                     rec."Data Type"::"Adjust Output",
-                    rec."Data Type"::"Planned Output":
+                    rec."Data Type"::"Planned Output",
+                    rec."Data Type"::"By-Product Output":
                         begin
                             if rec.Quantity > 0 then
                                 if rec."Lot No." <> '' then
@@ -377,12 +388,12 @@ table 50601 "RV Prod. Result Journal Line"
         {
             Caption = 'Bin Code';
             TableRelation =
-            if ("Data Type" = filter("Planned Output" | "Adjust Output"),
+            if ("Data Type" = filter("Planned Output" | "Adjust Output" | "By-Product Output"),
                                 Quantity = filter(>= 0)) Bin.Code
                                 where("Location Code" = field("Location Code"),
                                 "Item Filter" = field("Item No."))
             else
-            if ("Data Type" = filter("Planned Output" | "Adjust Output"),
+            if ("Data Type" = filter("Planned Output" | "Adjust Output" | "By-Product Output"),
                               Quantity = filter(< 0)) "Bin Content"."Bin Code"
                               where("Location Code" = field("Location Code"),
                               "Item No." = field("Item No."))
@@ -431,6 +442,8 @@ table 50601 "RV Prod. Result Journal Line"
         DataType: Enum "RV Prod. Results Data Type";
         ProdOrderNo: Code[20];
     begin
+        if rec."Data Type" = rec."Data Type"::"By-Product Output" then
+            exit;
         DataType := Rec."Data Type";
         ProdOrderNo := Rec."Prod. Order No.";
         // Init preserves the primary key: Batch Name and Journal Line No.
@@ -443,7 +456,7 @@ table 50601 "RV Prod. Result Journal Line"
     var
         Item: Record Item;
     begin
-        if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output"] then begin
+        if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output", rec."Data Type"::"By-Product Output"] then begin
             Item.Get(Rec."Output Item No.");
             if Format(Item."Expiration Calculation") <> '' then begin
                 if rec."Manufacturing Date" <> 0D then
@@ -458,8 +471,22 @@ table 50601 "RV Prod. Result Journal Line"
         end;
     end;
 
+    procedure ValidateNegativeQuantity()
+    begin
+        if rec."Data Type" = rec."Data Type"::"By-Product Output" then begin
+            if Rec.Quantity < 0 then
+                Error(ErrQuantityPositive);
+        end else begin
+            /* if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output"] then
+                 if Rec.Quantity < 0 then
+                     Error(ErrQuantityNegative);*/
+        end;
+    end;
+
     var
         ProdOrderLine: Record "Prod. Order Line";
         ErrProdNoBlank: Label 'You can not insert item number %1 because it is not produced on released production order.';
         ErrOutputItemNoNotExist: Label 'You can not insert item number %1 because it is not produced on released production order %2.';
+        ErrQuantityNegative: Label 'Quantity cannot be negative for this data type.';
+        ErrQuantityPositive: Label 'Quantity cannot be positive for this data type.';
 }

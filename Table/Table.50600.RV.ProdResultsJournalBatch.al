@@ -32,8 +32,14 @@ table 50600 "RV Prod. Results Journal Bat"
     trigger OnDelete()
     var
         prodResultsJournalLine: Record "RV Prod. Result Journal Line";
+        prodOrder: Record "Production Order";
     begin
         prodResultsJournalLine.SetRange("Batch Name", Name);
         prodResultsJournalLine.DeleteAll();
+
+        if prodOrder.Get(prodOrder.Status::Released, Name) then begin
+            prodOrder."RV_Prod. Result Jnl Created" := false;
+            prodOrder.Modify();
+        end;
     end;
 }

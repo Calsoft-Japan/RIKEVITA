@@ -16,7 +16,7 @@ page 50514 "RV COA Card Subform"
         {
             group(General)
             {
-                Caption = 'General';
+                ShowCaption = false;
                 field("COA No."; Rec."COA No.")
                 {
                     ApplicationArea = All;
@@ -133,15 +133,7 @@ page 50514 "RV COA Card Subform"
                     ApplicationArea = All;
                     Editable = false;
                 }
-                field("Item Description"; Rec."Item Description")
-                {
-                    ApplicationArea = All;
-                }
-                field("Item Reference Description"; Rec."Item Reference Description")
-                {
-                    ApplicationArea = All;
-                    Editable = SubCOACardEditable;
-                }
+
                 field("Ship-to Customer No."; Rec."Ship-to Customer No.")
                 {
                     ApplicationArea = All;
@@ -183,6 +175,33 @@ page 50514 "RV COA Card Subform"
                 {
                     ApplicationArea = All;
                     MultiLine = true;
+                }
+
+                field("Item Description"; Rec."Item Description")
+                {
+                    ApplicationArea = All;
+                }
+                field("Item Reference Description"; Rec."Item Reference Description")
+                {
+                    ApplicationArea = All;
+                    Editable = SubCOACardEditable;
+                }
+                field("Customer Item Reference"; Rec."Customer Item Reference")
+                {
+                    ApplicationArea = All;
+                }
+                field("Date Calculation(Default)"; Rec."Date Calculation(Default)")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+                field("Item Description Option(COA Report)"; Rec."Item Description Option")
+                {
+                    ApplicationArea = All;
+                }
+                field("Date Calculation (COA Report)"; Rec."Date Calculation (COA Report)")
+                {
+                    ApplicationArea = All;
                 }
                 field("QA Status"; Rec."QA Status")
                 {
@@ -481,9 +500,12 @@ page 50514 "RV COA Card Subform"
     procedure COAPrint_Action()
     var
         QAHeader: Record "RV QA Header";
+        COAReport: Report "RV_COA Report";
     begin
-        CurrPage.SetSelectionFilter(QAHeader);
-        REPORT.RUN(Report::"RV_COA Report", true, false, QAHeader);
+        clear(COAReport);
+        QAHeader.SetRange("COA No.", Rec."COA No.");
+        COAReport.SetTableView(QAHeader);
+        COAReport.SetItemDescriptionOption(Rec."Item Description Option");
+        COAReport.Run();
     end;
-
 }
