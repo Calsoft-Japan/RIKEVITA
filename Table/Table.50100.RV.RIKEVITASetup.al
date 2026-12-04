@@ -368,6 +368,12 @@ table 50100 "RV RIKEVITA Setup"
             Description = 'FDD006';
             Caption = 'Holding Period for Air';
         }
+        field(50601; "FP Inter-Use Location"; Code[20])
+        {
+            Description = 'FDD006';
+            Caption = 'FP Inter-Use Location';
+            TableRelation = Location;
+        }
         field(50200; "KG Unit Code"; Code[10])
         {
             Description = 'FDD019';

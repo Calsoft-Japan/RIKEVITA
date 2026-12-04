@@ -142,6 +142,12 @@ page 50100 "RIKEVITA Setup"///
                 {
                     ApplicationArea = All;
                 }
+                field("FP Inter-Use Location"; Rec."FP Location Code")
+                {
+                    Description = 'FDD006';
+                    ApplicationArea = All;
+                    caption = 'FP Inter-Use Location';
+                }
             }
             group(BankInformation)
             {
