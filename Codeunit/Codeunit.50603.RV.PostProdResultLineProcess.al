@@ -58,7 +58,7 @@ codeunit 50603 "RV Post Prod Result Line Proc."
                         end;
                     end;
                 ProdResultJournalLine."Data Type"::"Adjust Consumption",
-                ProdResultJournalLine."Data Type"::"Planned Consumption",
+                    ProdResultJournalLine."Data Type"::"Planned Consumption",
                 ProdResultJournalLine."Data Type"::"Recycle Consumption",
                 ProdResultJournalLine."Data Type"::"By-Product Output":
                     begin
@@ -360,6 +360,23 @@ codeunit 50603 "RV Post Prod Result Line Proc."
         var ProdOrderLine: Record "Prod. Order Line";
         ProdOrder: Record "Production Order";
         SalesLine: Record "Sales Line")
+    begin
+        SetProdOrderLineBinCode(ProdOrderLine);
+    end;
+
+    [EventSubscriber(ObjectType::Table, database::"Prod. Order Line", OnValidateLocationCodeOnBeforeCreateDim, '', false, false)]
+    local procedure ProdOrderLineOnBeforeValidateLocationCode(var Rec: Record "Prod. Order Line")
+    begin
+        SetProdOrderLineBinCode(Rec);
+    end;
+
+    [EventSubscriber(ObjectType::Table, database::"Prod. Order Line", OnAfterValidateEvent, 'Routing No.', false, false)]
+    local procedure ProdOrderLineOnAfterDeleteProdOrderRtngLines(var Rec: Record "Prod. Order Line")
+    begin
+        SetProdOrderLineBinCode(Rec);
+    end;
+
+    local procedure SetProdOrderLineBinCode(var ProdOrderLine: Record "Prod. Order Line")
     var
         ItemLocationRoutingBin: Record "RV Item Location Routing Bin";
     begin
@@ -390,6 +407,7 @@ codeunit 50603 "RV Post Prod Result Line Proc."
     procedure GetConsumptionLocation(ItemNo: Code[20]; var LocationCode: Code[10]): Boolean
     var
         Item: Record Item;
+        RVSetup: Record "RV RIKEVITA Setup";
     begin
         if ItemNo = '' then
             exit(false);
@@ -397,9 +415,12 @@ codeunit 50603 "RV Post Prod Result Line Proc."
             exit(false);
         if not Item.IsInventoriableType() then
             exit(false);
-        if Item."CS Consumption Location Code" = '' then
+        RVSetup.Get();
+        RVSetup.TestField("FP Inventory Posting Group");
+        if Item."Inventory Posting Group" <> RVSetup."FP Inventory Posting Group" then
             exit(false);
-        LocationCode := Item."CS Consumption Location Code";
+        RVSetup.TestField("FP Inter-Use Location");
+        LocationCode := RVSetup."FP Inter-Use Location";
         exit(true);
     end;
 

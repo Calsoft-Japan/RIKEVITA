@@ -191,7 +191,7 @@ report 50600 "RV Calc. Consumption"
                 RVProdResultJnlLine."Routing No." := ProdOrderLine."Routing No.";
                 RVProdResultJnlLine."Location Code" := ProdOrderLine."Location Code";
                 RVProdResultJnlLine."Variant Code" := ProdOrderLine."Variant Code";
-                RVProdResultJnlLine."Bin Code" := ProdOrderLine."Bin Code";
+                RVProdResultJnlLine."Bin Code" := GetOutputBinCode();
                 RVProdResultJnlLine."Qty. per Unit of Measure" := ProdOrderLine."Qty. per Unit of Measure";
                 RVProdResultJnlLine.Insert();
             until ProdOrderRtngLine.Next() = 0;
@@ -212,10 +212,27 @@ report 50600 "RV Calc. Consumption"
             RVProdResultJnlLine."Routing No." := ProdOrderLine."Routing No.";
             RVProdResultJnlLine."Location Code" := ProdOrderLine."Location Code";
             RVProdResultJnlLine."Variant Code" := ProdOrderLine."Variant Code";
-            RVProdResultJnlLine."Bin Code" := ProdOrderLine."Bin Code";
+            RVProdResultJnlLine."Bin Code" := GetOutputBinCode();
             RVProdResultJnlLine."Qty. per Unit of Measure" := ProdOrderLine."Qty. per Unit of Measure";
             RVProdResultJnlLine.Insert();
         end;
+    end;
+
+    local procedure GetOutputBinCode(): Code[20]
+    var
+        ItemLocationRoutingBin: Record "RV Item Location Routing Bin";
+    begin
+        if ProdOrderLine."Bin Code" <> '' then
+            exit(ProdOrderLine."Bin Code");
+
+        if ItemLocationRoutingBin.Get(
+            ProdOrderLine."Item No.",
+            ProdOrderLine."Location Code",
+            ProdOrderLine."Routing No.")
+        then
+            exit(ItemLocationRoutingBin."Bin Code");
+
+        exit('');
     end;
 
     local procedure IsLastOperation(ProdOrderRoutingLine: Record "Prod. Order Routing Line") Result: Boolean

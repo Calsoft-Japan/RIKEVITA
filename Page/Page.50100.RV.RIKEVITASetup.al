@@ -142,7 +142,7 @@ page 50100 "RIKEVITA Setup"///
                 {
                     ApplicationArea = All;
                 }
-                field("FP Inter-Use Location"; Rec."FP Location Code")
+                field("FP Inter-Use Location"; Rec."FP Inter-Use Location")
                 {
                     Description = 'FDD006';
                     ApplicationArea = All;

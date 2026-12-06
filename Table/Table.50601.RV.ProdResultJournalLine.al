@@ -335,6 +335,11 @@ table 50601 "RV Prod. Result Journal Line"
         {
             Caption = 'Routing No.';
             TableRelation = "Routing Header";
+            trigger OnValidate()
+            begin
+                if Rec."Routing No." <> xRec."Routing No." then
+                    UpdateOutputBinCode();
+            end;
         }
         field(20; "Prod. Order Comp. Line No."; Integer)
         {
@@ -380,8 +385,10 @@ table 50601 "RV Prod. Result Journal Line"
             TableRelation = "Location";
             trigger OnValidate()
             begin
-                if rec."Location Code" <> xrec."Location Code" then
+                if rec."Location Code" <> xrec."Location Code" then begin
                     rec."Bin Code" := '';
+                    UpdateOutputBinCode();
+                end;
             end;
         }
         field(23; "Bin Code"; Code[20])
@@ -437,6 +444,27 @@ table 50601 "RV Prod. Result Journal Line"
         {
         }
     }
+
+    local procedure UpdateOutputBinCode()
+    var
+        ItemLocationRoutingBin: Record "RV Item Location Routing Bin";
+    begin
+        if not (Rec."Data Type" in [
+            Rec."Data Type"::"Planned Output",
+            Rec."Data Type"::"Adjust Output",
+            Rec."Data Type"::"By-Product Output"])
+        then
+            exit;
+
+        Rec."Bin Code" := '';
+        if ItemLocationRoutingBin.Get(
+            Rec."Output Item No.",
+            Rec."Location Code",
+            Rec."Routing No.")
+        then
+            Rec."Bin Code" := ItemLocationRoutingBin."Bin Code";
+    end;
+
     procedure InitializeLine()
     var
         DataType: Enum "RV Prod. Results Data Type";
@@ -478,7 +506,7 @@ table 50601 "RV Prod. Result Journal Line"
                 Error(ErrQuantityPositive);
         end else begin
             /* if rec."Data Type" IN [rec."Data Type"::"Adjust Output", rec."Data Type"::"Planned Output"] then
-                 if Rec.Quantity < 0 then
+                if Rec.Quantity < 0 then
                      Error(ErrQuantityNegative);*/
         end;
     end;

@@ -56,12 +56,39 @@ page 50617 "RV Lot Bin Lookup"
                     ApplicationArea = All;
                     ToolTip = 'Specifies the available quantity of the lot in this bin: Total Quantity minus Total Requested Quantity minus Current Pending Quantity.';
                 }
+                field("Bin Content"; Rec."Quantity (Base)")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Bin Content';
+                    DrillDown = true;
+                    ToolTip = 'Specifies the warehouse quantity of the lot in this bin, in the base unit of measure. Select the value to view the bin content.';
+
+                    trigger OnDrillDown()
+                    var
+                        BinContent: Record "Bin Content";
+                    begin
+                        BinContent.SetRange("Location Code", LocationCode);
+                        BinContent.SetRange("Bin Code", Rec."Bin Code");
+                        BinContent.SetRange("Item No.", ItemNo);
+                        BinContent.SetRange("Variant Code", VariantCode);
+                        BinContent.SetRange("Lot No. Filter", Rec."Lot No.");
+                        Page.RunModal(Page::"Bin Content", BinContent);
+                    end;
+                }
             }
         }
     }
 
-    procedure SetEntries(var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary)
+    procedure SetEntries(var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary; NewItemNo: Code[20]; NewVariantCode: Code[10]; NewLocationCode: Code[10])
     begin
         Rec.Copy(TempLotBinLookup, true);
+        ItemNo := NewItemNo;
+        VariantCode := NewVariantCode;
+        LocationCode := NewLocationCode;
     end;
+
+    var
+        ItemNo: Code[20];
+        VariantCode: Code[10];
+        LocationCode: Code[10];
 }

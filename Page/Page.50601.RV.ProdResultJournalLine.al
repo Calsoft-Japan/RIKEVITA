@@ -548,7 +548,9 @@ page 50601 "RV Prod. Result Journal Line"
         BuildLotBinLookup(TempTrackingSpecification, TempLotBinLookup);
         TempLotBinLookup.SetCurrentKey("Expiration Date", "Lot No.", "Bin Code");
         if TempLotBinLookup.FindFirst() then;
-        LotBinLookup.SetEntries(TempLotBinLookup);
+        LotBinLookup.SetEntries(
+            TempLotBinLookup, TempTrackingSpecification."Item No.",
+            TempTrackingSpecification."Variant Code", TempTrackingSpecification."Location Code");
         LotBinLookup.LookupMode(true);
         if LotBinLookup.RunModal() <> Action::LookupOK then
             exit;
@@ -558,6 +560,7 @@ page 50601 "RV Prod. Result Journal Line"
             exit;
         if Rec."Location Code" <> TempTrackingSpecification."Location Code" then
             Error(LocationMismatchErr, Rec."Location Code", TempTrackingSpecification."Location Code");
+        CheckConsumptionBinStatus(TempTrackingSpecification."Location Code", TempLotBinLookup."Bin Code", TempLotBinLookup."Lot No.");
         Rec."Lot No." := TempLotBinLookup."Lot No.";
         Rec."Bin Code" := TempLotBinLookup."Bin Code";
         if LotNoInfo.Get(TempTrackingSpecification."Item No.", TempTrackingSpecification."Variant Code", TempLotBinLookup."Lot No.") then begin
@@ -610,10 +613,26 @@ page 50601 "RV Prod. Result Journal Line"
         if (FirstBinCode <> '') and not CurrentBinHasLot then
             Rec."Bin Code" := FirstBinCode;
 
+        if Rec."Bin Code" <> '' then
+            CheckConsumptionBinStatus(Rec."Location Code", Rec."Bin Code", Rec."Lot No.");
+
         ItemTrackingSetup."Lot No." := Rec."Lot No.";
         ExpirationDate := LotItemTrackingMgt.ExistingExpirationDate(LotItemNo, Rec."Variant Code", ItemTrackingSetup, false, EntriesExist);
         if ExpirationDate <> 0D then
             Rec."Expire Date" := ExpirationDate;
+    end;
+
+    local procedure CheckConsumptionBinStatus(LocationCode: Code[10]; BinCode: Code[20]; LotNo: Code[50])
+    var
+        Bin: Record Bin;
+        BinStatusErr: Label 'Lot No. %1 cannot be used from bin %2 at location %3 because its inventory status is %4. Only bins with Stock inventory status can be used.', Comment = '%1 = lot number, %2 = bin code, %3 = location code, %4 = inventory status';
+    begin
+        if not (Rec."Data Type" in [Rec."Data Type"::"Adjust Consumption", Rec."Data Type"::"Planned Consumption", Rec."Data Type"::"Recycle Consumption"]) then
+            exit;
+
+        Bin.Get(LocationCode, BinCode);
+        if Bin."RV_Invy. Status" <> Bin."RV_Invy. Status"::Stock then
+            Error(BinStatusErr, LotNo, Bin.Code, Bin."Location Code", Bin."RV_Invy. Status");
     end;
 
     local procedure BuildLotBinLookup(TempTrackingSpecification: Record "Tracking Specification" temporary; var TempLotBinLookup: Record "RV Lot Bin Lookup" temporary)

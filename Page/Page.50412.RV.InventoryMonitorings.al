@@ -1,7 +1,7 @@
 page 50412 "RV Inventory Monitorings"
 {
     ApplicationArea = All;
-    Caption = 'Inventory Monitoring';
+    Caption = 'Backdated Stock Balance';
     PageType = List;
     usagecategory = Lists;
     SourceTable = "RV Invy. Available Name";

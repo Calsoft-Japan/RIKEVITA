@@ -107,7 +107,7 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Classification field.', Comment = '%';
                 }
-                field("Unit Cost 1"; Rec."Unit Cost 1")
+                /*field("Unit Cost 1"; Rec."Unit Cost 1")
                 {
                     ToolTip = 'Specifies the value of the Unit Cost 1 field.', Comment = '%';
                 }
@@ -144,7 +144,7 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Derive Unit of Measure field.', Comment = '%';
                 }
-                field("Direct Dep. Exp."; Rec."Direct Dep. Exp.")
+                /*field("Direct Dep. Exp."; Rec."Direct Dep. Exp.")
                 {
                     ToolTip = 'Specifies the value of the Direct Dep. Exp. field.', Comment = '%';
                 }
@@ -216,7 +216,7 @@ page 50414 "RV.Stock Balance Lines Temp"
                 field("Water Amt."; Rec."Water Amt.")
                 {
                     ToolTip = 'Specifies the value of the Water Amt. field.', Comment = '%';
-                }
+                }*/
             }
         }
     }
@@ -489,7 +489,8 @@ page 50414 "RV.Stock Balance Lines Temp"
         end;
         Rec."Expiration Date" := ILE."Expiration Date";
         //Cost Information
-        StandardCostElent.Reset();
+        //not necessary display for SCM
+        /*StandardCostElent.Reset();
         StandardCostElent.SetRange("Item No.", ILE."Item No.");
         StandardCostElent.SetRange(StandardCostElent."Period Code", StandardCostPeriod.Code);
         If StandardCostElent.FindFirst() then begin
@@ -549,7 +550,7 @@ page 50414 "RV.Stock Balance Lines Temp"
             //AvailableInvyLine."Roll Unit Cost"
             //AvailableInvyLine."Roll Cost Amount"
 
-        end;
+        end;*/
         Rec.Insert();
     end;
 
