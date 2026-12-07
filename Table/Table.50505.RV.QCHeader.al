@@ -81,9 +81,13 @@ table 50505 "RV QC Header"
                         if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
                             rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
                             rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC DISP Bin Code" := QCDefaultLocationBinSetup."NC DISP Bin Code";
+                            rec."NC DMGE Bin Code" := QCDefaultLocationBinSetup."NC DMGE Bin Code";
                             rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
                         end else begin
                             rec."Storage Bin Code" := '';
+                            rec."NC DISP Bin Code" := '';
+                            rec."NC DMGE Bin Code" := '';
                             rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
                             rec."NC Location Code" := RIKEVITASetup."NC Location Code";
                         end;
@@ -117,9 +121,13 @@ table 50505 "RV QC Header"
                         if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
                             rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
                             rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC DISP Bin Code" := QCDefaultLocationBinSetup."NC DISP Bin Code";
+                            rec."NC DMGE Bin Code" := QCDefaultLocationBinSetup."NC DMGE Bin Code";
                             rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
                         end else begin
                             rec."Storage Bin Code" := '';
+                            rec."NC DISP Bin Code" := '';
+                            rec."NC DMGE Bin Code" := '';
                             rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
                             rec."NC Location Code" := RIKEVITASetup."NC Location Code";
                         end;
@@ -155,9 +163,13 @@ table 50505 "RV QC Header"
                         if QCDefaultLocationBinSetup.Get(Rec."Location Code", Rec."Bin Code") then begin
                             rec."Storage Bin Code" := QCDefaultLocationBinSetup."Stock Storage Bin Code";
                             rec."NC Bin Code" := QCDefaultLocationBinSetup."NC Bin Code";
+                            rec."NC DISP Bin Code" := QCDefaultLocationBinSetup."NC DISP Bin Code";
+                            rec."NC DMGE Bin Code" := QCDefaultLocationBinSetup."NC DMGE Bin Code";
                             rec."NC Location Code" := QCDefaultLocationBinSetup."NC Location Code";
                         end else begin
                             rec."Storage Bin Code" := '';
+                            rec."NC DISP Bin Code" := '';
+                            rec."NC DMGE Bin Code" := '';
                             rec."NC Bin Code" := RIKEVITASetup."NC Bin Code";
                             rec."NC Location Code" := RIKEVITASetup."NC Location Code";
                         end;
@@ -466,6 +478,16 @@ table 50505 "RV QC Header"
         field(32; "NC Bin Code"; Code[20])
         {
             Caption = 'NC Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
+        field(33; "NC DISP Bin Code"; Code[20])
+        {
+            Caption = 'NC DISP Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
+        field(34; "NC DMGE Bin Code"; Code[20])
+        {
+            Caption = 'NC DMGE Bin Code';
             TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
         }
         field(100; "Line No."; Integer)
@@ -890,6 +912,8 @@ table 50505 "RV QC Header"
             NCHeader."Unit of Measure" := Rec."UOM";
             NCHeader."NC Location Code" := Rec."NC Location Code";
             NCHeader."Inspect Bin Code" := Rec."NC Bin Code";
+            NCHeader."NC DISP Bin Code" := Rec."NC DISP Bin Code";
+            NCHeader."NC DMGE Bin Code" := Rec."NC DMGE Bin Code";
             NCHeader."QC Checked By" := Rec."QC Checked By";
             NCHeader."QC Checked Remark" := Rec."QC Checked Remark";
             NCHeader."QC Checked Date" := Rec."QC Checked Date";

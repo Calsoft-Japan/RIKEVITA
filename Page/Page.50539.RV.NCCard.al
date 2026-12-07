@@ -74,6 +74,16 @@ page 50539 "RV NC Card"
                     ApplicationArea = All;
                     Editable = false;
                 }
+                field("NC DISP Bin Code"; Rec."NC DISP Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+                field("NC DMGE Bin Code"; Rec."NC DMGE Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("QC Comment"; Rec."QC Comment")
                 {
                     ApplicationArea = All;

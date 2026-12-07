@@ -39,6 +39,14 @@ page 50543 "RV QC Inspect Stock Bin"
                 {
                     ApplicationArea = All;
                 }
+                field("NC DISP Bin Code"; Rec."NC DISP Bin Code")
+                {
+                    ApplicationArea = All;
+                }
+                field("NC DMGE Bin Code"; Rec."NC DMGE Bin Code")
+                {
+                    ApplicationArea = All;
+                }
             }
         }
     }

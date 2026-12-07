@@ -33,7 +33,16 @@ table 50522 "RV QC Inspect Stock Bin"
             Caption = 'NC Bin Code';
             TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
         }
-
+        field(6; "NC DISP Bin Code"; Code[20])
+        {
+            Caption = 'NC DISP Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
+        field(7; "NC DMGE Bin Code"; Code[20])
+        {
+            Caption = 'NC DMGE Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
     }
     keys
     {

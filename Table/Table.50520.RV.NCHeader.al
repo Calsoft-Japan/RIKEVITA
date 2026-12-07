@@ -147,6 +147,16 @@ table 50520 "RV NC Header"
             Caption = 'NC Invy. Transfer to Bin';
             TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
         }
+        field(172; "NC DISP Bin Code"; Code[20])
+        {
+            Caption = 'NC DISP Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
+        field(173; "NC DMGE Bin Code"; Code[20])
+        {
+            Caption = 'NC DMGE Bin Code';
+            TableRelation = Bin.Code where("Location Code" = field("NC Location Code"));
+        }
         field(180; "NC Location Code"; Code[10])
         {
             Caption = 'NC Location Code';

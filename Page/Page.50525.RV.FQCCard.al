@@ -179,6 +179,16 @@ page 50525 "RV FQC Card"
                     ApplicationArea = All;
                     Editable = (QCApproveEnable OR QCCardEnable);
                 }
+                field("NC DISP Bin Code"; Rec."NC DISP Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = (QCApproveEnable OR QCCardEnable);
+                }
+                field("NC DMGE Bin Code"; Rec."NC DMGE Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = (QCApproveEnable OR QCCardEnable);
+                }
             }
 
             part(SubQCLine; "RV FQC Subform")

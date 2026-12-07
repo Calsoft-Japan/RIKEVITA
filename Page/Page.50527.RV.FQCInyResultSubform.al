@@ -47,12 +47,20 @@ page 50527 "RV FQC Iny. Result Subform"
                             RIKEVITASetup.Get();
                             Rec."UOM" := NCHeader."Unit of Measure";
                             case rec."Inventory Type" of
-                                rec."Inventory Type"::BLCK,
-                                rec."Inventory Type"::DISP,
-                                rec."Inventory Type"::DMGE:
+                                rec."Inventory Type"::BLCK:
                                     begin
                                         Rec."Transfer-to Location" := NCHeader."NC Location Code";
                                         Rec."Transfer-to Bin" := RIKEVITASetup."NC Bin Code";
+                                    end;
+                                rec."Inventory Type"::DISP:
+                                    begin
+                                        Rec."Transfer-to Location" := NCHeader."NC Location Code";
+                                        Rec."Transfer-to Bin" := NCHeader."NC DISP Bin Code";
+                                    end;
+                                rec."Inventory Type"::DMGE:
+                                    begin
+                                        Rec."Transfer-to Location" := NCHeader."NC Location Code";
+                                        Rec."Transfer-to Bin" := NCHeader."NC DMGE Bin Code";
                                     end;
                                 rec."Inventory Type"::STCK:
                                     begin
@@ -75,11 +83,11 @@ page 50527 "RV FQC Iny. Result Subform"
                 {
                     ApplicationArea = All;
                 }
-                field("NC Location Code"; Rec."Transfer-to Location")
+                field("Transfer-to Location"; Rec."Transfer-to Location")
                 {
                     ApplicationArea = All;
                 }
-                field("NC Bin Code"; Rec."Transfer-to Bin")
+                field("Transfer-to Bin"; Rec."Transfer-to Bin")
                 {
                     ApplicationArea = All;
                 }

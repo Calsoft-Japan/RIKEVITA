@@ -190,6 +190,16 @@ page 50509 "RV IQC Card"
                     ApplicationArea = All;
                     Editable = (QCApproveEnable OR QCCardEnable);
                 }
+                field("NC DISP Bin Code"; Rec."NC DISP Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = (QCApproveEnable OR QCCardEnable);
+                }
+                field("NC DMGE Bin Code"; Rec."NC DMGE Bin Code")
+                {
+                    ApplicationArea = All;
+                    Editable = (QCApproveEnable OR QCCardEnable);
+                }
                 field("Line No."; Rec."Line No.")
                 {
                     ApplicationArea = All;

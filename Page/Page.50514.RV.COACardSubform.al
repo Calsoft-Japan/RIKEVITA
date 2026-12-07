@@ -505,7 +505,6 @@ page 50514 "RV COA Card Subform"
         clear(COAReport);
         QAHeader.SetRange("COA No.", Rec."COA No.");
         COAReport.SetTableView(QAHeader);
-        COAReport.SetItemDescriptionOption(Rec."Item Description Option");
         COAReport.Run();
     end;
 }
