@@ -3,7 +3,7 @@ page 50413 "RV Inventory Monitoring Temp"
     ApplicationArea = All;
     Caption = 'Inventory Monitoring';
     PageType = Card;
-    UsageCategory = lists;
+    UsageCategory = tasks;
     Permissions = tabledata "Warehouse Entry" = m;
 
     layout

@@ -1,8 +1,8 @@
 table 50409 "RV Invy. Available Name"
 {
     Caption = 'Invy. Available Name';
-    DrillDownPageId = "RV Inventory Monitorings";
-    LookupPageId = "RV Inventory Monitorings";
+    //DrillDownPageId = "RV Inventory Monitorings";
+    //LookupPageId = "RV Inventory Monitorings";
     DataCaptionFields = Name, Description;
     DataClassification = CustomerContent;
 
@@ -21,7 +21,11 @@ table 50409 "RV Invy. Available Name"
         {
             Caption = 'View By';
         }
-
+        field(4; "Template Name"; Code[10])
+        {
+            Caption = 'Template Name';
+            NotBlank = true;
+        }
         field(5; "Inventory Valuation Date"; Date)
         {
             Caption = 'Inventory Valuation Date';
@@ -62,7 +66,7 @@ table 50409 "RV Invy. Available Name"
 
     keys
     {
-        key(Key1; Name)
+        key(Key1; "Template Name", Name)
         {
             Clustered = true;
         }

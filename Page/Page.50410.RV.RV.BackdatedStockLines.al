@@ -1,7 +1,7 @@
-page 50410 "RV.Stock Balance Lines"
+page 50410 "RV.Backdated Stock Lines"
 {
     ApplicationArea = All;
-    Caption = 'Stock Balance Lines';
+    Caption = 'Backdated Stock Balance Lines';
     PageType = ListPart;
     DeleteAllowed = false;
     InsertAllowed = false;

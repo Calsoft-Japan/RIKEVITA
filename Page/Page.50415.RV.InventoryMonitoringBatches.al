@@ -1,7 +1,7 @@
-page 50412 "RV Inventory Monitorings"
+page 50415 "RV Invy. Monitoring Batches"
 {
     ApplicationArea = All;
-    Caption = 'Backdated Stock Balance';
+    Caption = 'Inventory Monitoring by Batch';
     PageType = List;
     usagecategory = Lists;
     SourceTable = "RV Invy. Available Name";
@@ -48,7 +48,7 @@ page 50412 "RV Inventory Monitorings"
 
                 trigger OnAction()
                 var
-                    InventoryAvailble: Page "RV Inventory Monitoring";
+                    InventoryAvailble: Page "RV Invy. Monitoring Batch";
                 begin
                     InventoryAvailble.SetRecord(Rec);
                     InventoryAvailble.Run();

@@ -1,7 +1,7 @@
-page 50409 "RV Inventory Monitoring"
+page 50409 "RV Backdated Stock Balance"
 {
     ApplicationArea = All;
-    Caption = 'Inventory Monitoring';
+    Caption = 'Backdated Stock Balance';
     PageType = Card;
     //UsageCategory = tasks;
     SourceTable = "RV Invy. Available Name";
@@ -80,12 +80,12 @@ page 50409 "RV Inventory Monitoring"
                 }
 
             }
-            Part(DeliverySchedulingLines; "RV.Stock Balance Lines")
+            Part(DeliverySchedulingLines; "RV.Backdated Stock Lines")
             {
                 ApplicationArea = All;
                 Caption = 'Stock Lines';
                 UpdatePropagation = Both;
-                SubPageLink = "Available Invy. Name" = field(Name);
+                SubPageLink = "Available Invy. Name" = field(Name), "Template Name" = const('BDBatch');
             }
         }
 
@@ -211,7 +211,7 @@ page 50409 "RV Inventory Monitoring"
                                                     WarehouseEntry1.CalcSums("Qty. (Base)");
                                                     WarehouseEntry1."Bin Code" := BinCode;
                                                     if WarehouseEntry1."Qty. (Base)" <> 0 then
-                                                        InsertInvyAvailableLine(ItemLedgerEntry, WarehouseEntry1, SITECODE, OwnerCode);
+                                                        InsertInvyAvailableLineforBackedDate(ItemLedgerEntry, WarehouseEntry1, SITECODE, OwnerCode);
                                                 end;
                                             until WarehouseEntry.Next() = 0;
                                         end;
@@ -228,7 +228,7 @@ page 50409 "RV Inventory Monitoring"
             }
         }
     }
-    procedure InsertInvyAvailableLine(ILE: Record "Item Ledger Entry"; WE: Record "Warehouse Entry"; GDM01: Code[20]; GDM02: Code[20])
+    procedure InsertInvyAvailableLineforBackedDate(ILE: Record "Item Ledger Entry"; WE: Record "Warehouse Entry"; GDM01: Code[20]; GDM02: Code[20])
     var
         Item: Record Item;
         LotInfo: Record "Lot No. Information";
@@ -244,6 +244,7 @@ page 50409 "RV Inventory Monitoring"
         AvailableInvyLine.Init();
         //Filter infromation
         AvailableInvyLine."Available Invy. Name" := Rec.Name;
+        availableInvyLine."Template Name" := 'BDBatch';
         AvailableInvyLine."Entry No." := EntryNo;
         EntryNo += 1;
         AvailableInvyLine."Calculating Base Date" := rec."Inventory Valuation Date";
@@ -520,7 +521,7 @@ page 50409 "RV Inventory Monitoring"
                     if (AggregatedQuantity <> 0) and ItemLedgerEntry3.FindFirst() then begin
                         ItemLedgerEntry3.Quantity := AggregatedQuantity;
                         Clear(WarehouseEntry);
-                        InsertInvyAvailableLine(ItemLedgerEntry3, WarehouseEntry, GDim01, GDim02);
+                        InsertInvyAvailableLineforBackedDate(ItemLedgerEntry3, WarehouseEntry, GDim01, GDim02);
                     end;
                 end;
             until ItemLedgerEntry2.Next() = 0;

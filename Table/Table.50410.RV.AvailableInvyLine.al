@@ -47,6 +47,11 @@ table 50410 "RV.Available Invy. Line"
             Caption = 'Segment';
             //TableRelation = "Dimension Value" where("Global Dimension No." = const(2));
         }
+        field(21; "Template Name"; Code[10])
+        {
+            Caption = 'Template Name';
+            NotBlank = true;
+        }
         field(10; "Location"; Code[10])
         {
             Caption = 'Location';
@@ -268,7 +273,7 @@ table 50410 "RV.Available Invy. Line"
     }
     keys
     {
-        key(Key1; "Available Invy. Name", "Entry No.")
+        key(Key1; "Available Invy. Name", "Template Name", "Entry No.")
         {
             Clustered = true;
         }
