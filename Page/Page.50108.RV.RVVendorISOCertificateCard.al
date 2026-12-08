@@ -7,7 +7,7 @@
 /// </summary>
 page 50108 "RV Vendor ISO Certificate Card"
 {
-    Caption = 'Vendor ISO Certificate Card';
+    Caption = 'Certificate Information Card';
     PageType = Card;
     SourceTable = "RV Vendor ISO Certificate Line";
     ApplicationArea = All;

@@ -22,7 +22,11 @@ pageextension 50113 "RV Payment Journal Ext" extends "Payment Journal"
                 ApplicationArea = All;
             }
         }
-
+        moveafter(Description; CommentField)
+        modify(CommentField)
+        {
+            Visible = true;
+        }
         addafter("Recipient Bank Account")
         {
             field("RV_Expat Employee"; Rec."RV_Expat Employee")

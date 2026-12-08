@@ -1248,7 +1248,7 @@ report 50103 "RV Cust Statement"
         YourReference: Text;
         EntriesLbl: Label 'Entries %1', Comment = '%1 = Currency code';
         OverdueEntriesLbl: Label 'Overdue Entries %1', Comment = '%1=Currency code';
-        StatementLbl: Label 'Statement ';
+        StatementLbl: Label 'STATEMENT OF ACCOUNTS';
         MulticurrencyAppLbl: Label 'Multicurrency Application';
         PaymentDiscountLbl: Label 'Payment Discount';
         RoundingLbl: Label 'Rounding';

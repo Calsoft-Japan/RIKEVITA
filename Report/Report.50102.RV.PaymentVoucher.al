@@ -49,6 +49,21 @@ report 50102 "RV Payment Voucher"
             column(GenJnlLine_Currency_Code; UpperCase("Currency Code"))
             { }
             column(PayToName; PayToName) { }
+            column(VendorAddress; VendorAddress)
+            {
+            }
+            column(VendorAddress2; VendorAddress2)
+            {
+            }
+            column(VendorCountryRegionCode; VendorCountryRegionCode)
+            {
+            }
+            column(VendorCity; VendorCity)
+            {
+            }
+            column(VendorPostCode; VendorPostCode)
+            {
+            }
             column(DescriptionLine1; DescriptionLine[1])
             {
             }
@@ -165,11 +180,21 @@ report 50102 "RV Payment Voucher"
                         begin
                             Vend.Get(GenJnlLine."Account No.");
                             PayToName := Vend.Name;
+                            VendorAddress := Vend.Address;
+                            VendorAddress2 := Vend."Address 2";
+                            VendorCountryRegionCode := Vend."Country/Region Code";
+                            VendorCity := Vend.City;
+                            VendorPostCode := Vend."Post Code";
                         end;
                     "Gen. Journal Account Type"::Employee:
                         begin
                             Empl.Get(GenJnlLine."Account No.");
                             PayToName := Empl.FullName();
+                            VendorAddress := Empl.Address;
+                            VendorAddress2 := Empl."Address 2";
+                            VendorCountryRegionCode := Empl."Country/Region Code";
+                            VendorCity := Empl.City;
+                            VendorPostCode := Empl."Post Code";
                         end;
                 end;
 
@@ -210,6 +235,11 @@ report 50102 "RV Payment Voucher"
 
         VendID, VendDoc, EmplID, EmplDoc : Boolean;
         PayToName: Text;
+        VendorAddress: Text[100];
+        VendorAddress2: Text[50];
+        VendorCountryRegionCode: Code[10];
+        VendorCity: Text;
+        VendorPostCode: Text;
         DescriptionLine: array[2] of Text[80];
 
 }

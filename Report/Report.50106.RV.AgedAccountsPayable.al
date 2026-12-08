@@ -818,7 +818,7 @@ report 50106 "RV Aged Accounts Payable Basic"
 #pragma warning disable AA0470
         Text004: Label 'Aged by %1';
         Text005: Label 'Total for %1';
-        Text006: Label 'Aged as of %1';
+        Text006: Label 'Aged as at %1';
         Text007: Label 'Aged by %1';
 #pragma warning restore AA0470
         Text009: Label 'Due Date,Posting Date,Document Date';

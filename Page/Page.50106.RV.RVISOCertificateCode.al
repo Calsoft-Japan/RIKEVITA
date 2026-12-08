@@ -6,7 +6,7 @@
 /// </summary>
 page 50106 "RV ISO Certificate Code"
 {
-    Caption = 'ISO Certificate';
+    Caption = 'Certificate List';
     PageType = List;
     SourceTable = "RV ISO Certificate Code";
     ApplicationArea = All;
@@ -27,6 +27,14 @@ page 50106 "RV ISO Certificate Code"
                 {
                     ApplicationArea = All;
                     ToolTip = 'Specifies the description of the ISO certificate code.';
+                }
+                field("Notification Calculation"; Rec."Notification Calculation")
+                {
+                    ApplicationArea = All;
+                }
+                field("Notification Required"; Rec."Notification Required")
+                {
+                    ApplicationArea = All;
                 }
                 field("Item Required"; Rec."Item Required")
                 {

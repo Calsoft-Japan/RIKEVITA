@@ -21,6 +21,14 @@ table 50102 "RV ISO Certificate Code"
         {
             Caption = 'Item Required';
         }
+        field(4; "Notification Required"; Boolean)
+        {
+            Caption = 'Notification Required';
+        }
+        field(5; "Notification Calculation"; DateFormula)
+        {
+            Caption = 'Notification Calculation';
+        }
     }
     keys
     {

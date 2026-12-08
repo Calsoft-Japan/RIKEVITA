@@ -87,13 +87,7 @@ report 50203 "RV Sales Invoice(Local)"
                 column(Item_No; "No.")
                 {
                 }
-                column(Description; Description)
-                {
-                }
-                column(Description2; Description2)
-                {
-                }
-                column(CommentList; CommentList)
+                column(Descriptions; Descriptions)
                 {
                 }
                 column(Quantity; Format(Quantity) + ' ' + "Unit of Measure Code")
@@ -119,11 +113,16 @@ report 50203 "RV Sales Invoice(Local)"
                     RecItem: Record Item;
                     ItemReference: Record "Item Reference";
                     SalesCommentLine: Record "Sales Comment Line";
+                    chr10: Char;
                 begin
-                    CommentList := '';
+                    chr10 := 10;
+                    Descriptions := '';
                     RecItem.Get("No.");
-                    Description := RecItem.Description;
-                    Description2 := RecItem."Description 2";
+
+                    Descriptions := RecItem.Description + Format(chr10);
+                    if RecItem."Description 2" <> '' then
+                        Descriptions += RecItem."Description 2" + Format(chr10);
+
                     BaseUnitofMeasure := RecItem."RV_Supp. Unit of Measure Code";
 
                     if ItemDescriptionOption = 0 then begin
@@ -132,8 +131,9 @@ report 50203 "RV Sales Invoice(Local)"
                         ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
                         ItemReference.SetFilter("Reference Type No.", '');
                         if ItemReference.FindFirst() then begin
-                            Description := ItemReference.Description;
-                            Description2 := ItemReference."Description 2";
+                            Descriptions := ItemReference.Description + Format(chr10);
+                            if ItemReference."Description 2" <> '' then
+                                Descriptions += ItemReference."Description 2" + Format(chr10);
                         end else begin
                             Error(StrSubstNo(ErrorMessage, "No.", ''));
                         end;
@@ -143,8 +143,9 @@ report 50203 "RV Sales Invoice(Local)"
                         ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
                         ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
                         if ItemReference.FindFirst() then begin
-                            Description := ItemReference.Description;
-                            Description2 := ItemReference."Description 2";
+                            Descriptions := ItemReference.Description + Format(chr10);
+                            if ItemReference."Description 2" <> '' then
+                                Descriptions += ItemReference."Description 2" + Format(chr10);
                         end else begin
                             Error(StrSubstNo(ErrorMessage, "No.", "Sell-to Customer No."));
                         end;
@@ -154,7 +155,7 @@ report 50203 "RV Sales Invoice(Local)"
                     SalesCommentLine.SetRange("Document Type", SalesCommentLine."Document Type"::Invoice);
                     SalesCommentLine.SetRange("Document Line No.", "Line No.");
                     if SalesCommentLine.FindFirst() then begin
-                        CommentList := SalesCommentLine.Comment;
+                        Descriptions += SalesCommentLine.Comment + Format(chr10);
                     end;
                 end;
 
@@ -265,8 +266,7 @@ report 50203 "RV Sales Invoice(Local)"
         ReportTitle: Label 'PROFORMA INVOICE';
         ISODocumentNo: Text;
         ISODocVersion: Text;
-        Description: Text;
-        Description2: Text;
+        Descriptions: Text;
         BaseUnitofMeasure: Text;
         CerfiticateNo: Text;
         Tranfportation: Text;
@@ -274,7 +274,6 @@ report 50203 "RV Sales Invoice(Local)"
         QRCodeText: Text;
         QRCode: Boolean;
         ItemDescriptionOption: Option;
-        CommentList: Text[80];
         ErrorMessage: Label 'Please add Description and Description 2 in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
 
     trigger OnPreReport()
