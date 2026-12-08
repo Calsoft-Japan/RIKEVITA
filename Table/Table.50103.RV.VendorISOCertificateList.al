@@ -99,7 +99,7 @@ table 50103 "RV Vendor ISO Certificate Line"
         {
             Clustered = true;
         }
-        key(Key1; "Vendor No.", "ISO Certificate", Status, "Start Date")
+        key(Key1; "Vendor No.", "ISO Certificate", Status, "Start Date", "Item No.")
         {
             Unique = true;
         }
