@@ -70,7 +70,8 @@ report 50102 "RV Payment Voucher"
             column(DescriptionLine2; DescriptionLine[2])
             {
             }
-
+            column(Document_No_Comment; Comment)
+            { }
             dataitem(VendorLedgerEntryApplyID; "Vendor Ledger Entry")
             {
                 DataItemLink = "Vendor No." = field("Account No."), "Applies-to ID" = field("Applies-to ID");
@@ -80,6 +81,7 @@ report 50102 "RV Payment Voucher"
                 { }
                 column(Document_No_ByVID; "Document No.")
                 { }
+
                 column(Amount_to_Apply_ByVID; Abs("Amount to Apply"))
                 {
                     AutoFormatExpression = VendorLedgerEntryApplyID."Currency Code";
@@ -198,9 +200,9 @@ report 50102 "RV Payment Voucher"
                         end;
                 end;
 
-                PayToName := GenJnlLine."RV_Account Name";//FDD017 2026/04/22: Client will change the Acct Name in case of temporary vendor/employee. 
-                RptCheck.FormatNoText(DescriptionLine, Round("Amount (LCY)", 0.01), "Currency Code");
 
+                PayToName := GenJnlLine."RV_Account Name";//FDD017 2026/04/22: Client will change the Acct Name in case of temporary vendor/employee. 
+                RptCheck.FormatNoText(DescriptionLine, Round(Abs("Amount"), 0.01), "Currency Code");//RptCheck.FormatNoText(DescriptionLine, Round("Amount (LCY)", 0.01), "Currency Code");
                 Clear(VendID);
                 Clear(VendDoc);
                 Clear(EmplID);

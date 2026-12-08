@@ -81,6 +81,9 @@
         <Field Name="DescriptionLine2">
           <DataField>DescriptionLine2</DataField>
         </Field>
+        <Field Name="Document_No_Comment">
+          <DataField>Document_No_Comment</DataField>
+        </Field>
         <Field Name="Posting_Date_ByVID">
           <DataField>Posting_Date_ByVID</DataField>
         </Field>
@@ -155,10 +158,10 @@
                   <Width>1.36458in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>2.94792in</Width>
+                  <Width>0.95833in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1.17708in</Width>
+                  <Width>3.16667in</Width>
                 </TablixColumn>
                 <TablixColumn>
                   <Width>0.56252in</Width>
@@ -339,7 +342,6 @@ CStr(First(Fields!PayToName.Value))
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
-                        <rd:Selected>true</rd:Selected>
                       </CellContents>
                     </TablixCell>
                   </TablixCells>
@@ -536,7 +538,7 @@ CStr(First(Fields!PayToName.Value))
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox2">
+                        <Textbox Name="Document_No_Comment">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -550,11 +552,11 @@ CStr(First(Fields!PayToName.Value))
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Right</TextAlign>
+                                <TextAlign>Left</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox2</rd:DefaultName>
+                          <rd:DefaultName>Document_No_Comment</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -707,7 +709,7 @@ CStr(First(Fields!PayToName.Value))
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox3">
+                        <Textbox Name="Document_No_Comment1">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -721,11 +723,11 @@ CStr(First(Fields!PayToName.Value))
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Right</TextAlign>
+                                <TextAlign>Left</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox3</rd:DefaultName>
+                          <rd:DefaultName>Document_No_Comment1</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -878,7 +880,7 @@ CStr(First(Fields!PayToName.Value))
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox4">
+                        <Textbox Name="Document_No_Comment3">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -892,11 +894,11 @@ CStr(First(Fields!PayToName.Value))
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Right</TextAlign>
+                                <TextAlign>Left</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox4</rd:DefaultName>
+                          <rd:DefaultName>Document_No_Comment3</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -1049,7 +1051,7 @@ CStr(First(Fields!PayToName.Value))
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox5">
+                        <Textbox Name="Document_No_Comment2">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -1063,11 +1065,11 @@ CStr(First(Fields!PayToName.Value))
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Right</TextAlign>
+                                <TextAlign>Left</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox5</rd:DefaultName>
+                          <rd:DefaultName>Document_No_Comment2</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -1398,7 +1400,7 @@ CStr(First(Fields!PayToName.Value))
         <Height>4.10292in</Height>
         <Style />
       </Body>
-      <Width>7.32167in</Width>
+      <Width>7.26958in</Width>
       <Page>
         <PageHeader>
           <Height>1in</Height>

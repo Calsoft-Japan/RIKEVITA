@@ -830,7 +830,7 @@ report 50105 "RV Aged Accounts Receivable"
 #pragma warning disable AA0470
         Text004: Label 'Aged by %1';
         Text005: Label 'Total for %1';
-        Text006: Label 'Aged as of %1';
+        Text006: Label 'Aged as at %1';
         Text007: Label 'Aged by %1';
 #pragma warning restore AA0470
 #pragma warning restore AA0074

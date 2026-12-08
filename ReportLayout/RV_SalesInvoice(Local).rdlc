@@ -3143,15 +3143,6 @@ gUEPuujm4radxTKiO/JaLfYuVrNZgCo1E96eV0XLLwwIX88VxHmaFCVxxISGf+d3QgvpRVs92JsAKBQo
         <Field Name="Descriptions">
           <DataField>Descriptions</DataField>
         </Field>
-        <Field Name="Description">
-          <DataField>Description</DataField>
-        </Field>
-        <Field Name="Description2">
-          <DataField>Description2</DataField>
-        </Field>
-        <Field Name="CommentList">
-          <DataField>CommentList</DataField>
-        </Field>
         <Field Name="Quantity">
           <DataField>Quantity</DataField>
         </Field>

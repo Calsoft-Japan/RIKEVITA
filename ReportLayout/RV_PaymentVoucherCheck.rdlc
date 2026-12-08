@@ -22,10 +22,10 @@
                   <Width>1.36458in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>2.94792in</Width>
+                  <Width>0.96875in</Width>
                 </TablixColumn>
                 <TablixColumn>
-                  <Width>1.17708in</Width>
+                  <Width>3.15625in</Width>
                 </TablixColumn>
                 <TablixColumn>
                   <Width>0.56252in</Width>
@@ -569,7 +569,7 @@ CStr(First(Fields!PayToName.Value))
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Fields!Document_No_Comment.Value</Value>
                                   <Style>
                                     <FontSize>8pt</FontSize>
                                   </Style>
@@ -740,7 +740,7 @@ CStr(First(Fields!PayToName.Value))
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Fields!Document_No_Comment.Value</Value>
                                   <Style>
                                     <FontSize>8pt</FontSize>
                                   </Style>
@@ -911,7 +911,7 @@ CStr(First(Fields!PayToName.Value))
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Fields!Document_No_Comment.Value</Value>
                                   <Style>
                                     <FontSize>8pt</FontSize>
                                   </Style>
@@ -1082,7 +1082,7 @@ CStr(First(Fields!PayToName.Value))
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Fields!Document_No_Comment.Value</Value>
                                   <Style>
                                     <FontSize>8pt</FontSize>
                                   </Style>
@@ -1105,6 +1105,7 @@ CStr(First(Fields!PayToName.Value))
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
+                        <rd:Selected>true</rd:Selected>
                       </CellContents>
                     </TablixCell>
                     <TablixCell>
@@ -1424,7 +1425,7 @@ CStr(First(Fields!PayToName.Value))
         <Height>4.10292in</Height>
         <Style />
       </Body>
-      <Width>7.32167in</Width>
+      <Width>7.22791in</Width>
       <Page>
         <PageHeader>
           <Height>1in</Height>
