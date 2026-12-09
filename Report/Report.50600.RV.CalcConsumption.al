@@ -150,7 +150,7 @@ report 50600 "RV Calc. Consumption"
                     RVProdResultJnlLine."Prod. Order Comp. Line No." := ProdOrderComp."Line No.";
                     RVProdResultJnlLine."Location Code" := ProdOrderComp."Location Code";
                     RVProdResultJnlLine."Variant Code" := ProdOrderComp."Variant Code";
-                    RVProdResultJnlLine."Bin Code" := ProdOrderComp."Bin Code";
+                    //RVProdResultJnlLine."Bin Code" := ProdOrderComp."Bin Code";
                     RVProdResultJnlLine."Qty. per Unit of Measure" := ProdOrderComp."Qty. per Unit of Measure";
                     RVProdResultJnlLine.Insert();
                 end;

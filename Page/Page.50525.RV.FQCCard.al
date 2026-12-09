@@ -310,6 +310,8 @@ page 50525 "RV FQC Card"
                 trigger OnAction()
                 var
                     oldStatus: Enum "RV QC Status";
+                    NCHeader: Record "RV NC Header";
+                    QCInyResultLine: Record "RV QC Iny. Result Line";
                 begin
                     //IsQCReverseAllowed
                     Rec.IsQCReverseAllowed();
@@ -321,11 +323,27 @@ page 50525 "RV FQC Card"
                     Rec.TestField("Quantity");
                     // Rec.TestField("Expiration Date");
                     if oldStatus = oldStatus::Approved then
-                        Rec.PostItemReclassJournal(Rec."Location Code", Rec."Location Code", Rec."Storage Bin Code", Rec."Bin Code", Rec.Quantity, Rec."Expiration Date");
-                    if oldStatus = oldStatus::Rejected then begin
-                        Rec.TestField("NC Location Code");
-                        Rec.TestField("NC Bin Code");
-                        Rec.PostItemReclassJournal(Rec."NC Location Code", Rec."Location Code", Rec."NC Bin Code", rec."Bin Code", Rec.Quantity, Rec."Expiration Date");
+                        Rec.PostItemReclassJournal(Rec."Location Code", Rec."Location Code", Rec."Storage Bin Code", Rec."Bin Code", Rec.Quantity, Rec."Expiration Date")
+                    else begin
+                        if oldStatus = oldStatus::Rejected then begin
+                            NCHeader.SetRange("QC No.", Rec."QC No.");
+                            if NCHeader.FindFirst() then begin
+                                if (NCHeader."NC Status" = NCHeader."NC Status"::Analyzing) or
+                                (NCHeader."NC Status" = NCHeader."NC Status"::Checked) then begin
+                                    Rec.TestField("NC Location Code");
+                                    Rec.TestField("NC Bin Code");
+                                    Rec.PostItemReclassJournal(Rec."NC Location Code", Rec."Location Code", Rec."NC Bin Code", rec."Bin Code", Rec.Quantity, Rec."Expiration Date");
+                                    NCHeader.delete(false);
+                                    QCInyResultLine.Reset();
+                                    QCInyResultLine.SetRange("QC No.", Rec."QC No.");
+                                    QCInyResultLine.SetRange("QC Type", Rec."QC Type");
+                                    QCInyResultLine.DeleteAll(true);
+                                    Rec."NC Exist" := false;
+                                end;
+                            end else
+                                Error('The related NC has been checked or approved for QC No. %1', Rec."QC No.");
+                        end else
+                            error('The related NC has been deleted for QC No. %1', Rec."QC No.");
                     end;
                     Rec."QC Status" := Rec."QC Status"::Checked;
                     Rec.Modify();
@@ -334,6 +352,7 @@ page 50525 "RV FQC Card"
                     //Enable
                     Rec.SetQCEnable(CreateQCLineEnable, QCCheckEnable, QCApproveEnable, QCReverseEnable, QCRejectEnable, NCResultEnable, SubQCLineEnable, SubInventoryResultEnable, QCCardEnable);
                 end;
+
             }
             action("QC Reject")
             {

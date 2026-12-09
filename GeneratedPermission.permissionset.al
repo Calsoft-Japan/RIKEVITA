@@ -167,6 +167,7 @@ permissionset 50100 GeneratedPermission
         codeunit "RV Expired Lot Blocker"=X,
         codeunit "RV Get Receipt Lines"=X,
         codeunit "RV Get Shipment Lines"=X,
+        codeunit "RV HS Code Notification Job"=X,
         codeunit "RV ILE Item Trace Mgt"=X,
         codeunit "RV MPS Reschedul Update Batch"=X,
         codeunit "RV MPS Rescheduling Management"=X,

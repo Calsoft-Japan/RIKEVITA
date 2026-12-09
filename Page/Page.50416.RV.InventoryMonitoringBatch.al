@@ -155,6 +155,7 @@ page 50416 "RV Invy. Monitoring Batch"
                     if Rec."Item Filter" <> '' then
                         ItemLedgerEntry.SetFilter("Item No.", Rec."Item Filter");
                     if ItemLedgerEntry.FindSet() then begin
+                        DataCollectedTime := Time();
                         repeat
                             GroupKey := StrSubstNo('%1:%2%3:%4%5:%6%7:%8',
                                 StrLen(ItemLedgerEntry."Item No."), ItemLedgerEntry."Item No.",
@@ -239,6 +240,8 @@ page 50416 "RV Invy. Monitoring Batch"
         ItemUOM: Record "Item Unit of Measure";
         DefaultDim: Record "Default Dimension";
         QCHeader: Record "RV QC Header";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        Bins: Record "Bin";
     begin
         GLSetup.Get();
         AvailableInvyLine.Init();
@@ -309,6 +312,15 @@ page 50416 "RV Invy. Monitoring Batch"
             AvailableInvyLine."Supp. Unit Qty." := Round(AvailableInvyLine."Base Unit Invy. Qty." / ItemUOM."Qty. per Unit of Measure", 0.00001);
         end;
         AvailableInvyLine."Expiration Date" := ILE."Expiration Date";
+
+        AvailableInvyLine."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
+        ItemUnitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        availableInvyLine."Grade(RSPO Type)" := item."RV_RSPO Type";
+        availableInvyLine."in. Collected Date" := Today();
+        availableInvyLine."In. Collected Time" := DataCollectedTime;
+        If Bins.get(ILE."Location Code", WE."Bin Code") then
+            availableInvyLine."Zone Code" := Bins."Zone Code";
         //Cost Information
         /*StandardCostElent.Reset();
         StandardCostElent.SetRange("Item No.", ILE."Item No.");
@@ -536,4 +548,5 @@ page 50416 "RV Invy. Monitoring Batch"
         StandardCostPeriod: Record "Standard Cost Element Period";
         GlobalGLSetup: Record "General Ledger Setup";
         EntryNo: Integer;
+        DataCollectedTime: Time;
 }
