@@ -148,6 +148,16 @@ table 50922 "RV Salesforce Order Trans."
             Caption = 'Error Message';
             DataClassification = ToBeClassified;
         }
+        field(26; "External Document No."; Code[35])
+        {
+            Caption = 'External Document No.';
+            DataClassification = ToBeClassified;
+        }
+        field(27; "Sales Office Sales Rep"; Text[50])
+        {
+            Caption = 'Sales Office Sales Rep';
+            DataClassification = ToBeClassified;
+        }
     }
 
     keys
@@ -157,5 +167,22 @@ table 50922 "RV Salesforce Order Trans."
             Clustered = true;
         }
     }
+
+    trigger OnModify()
+    begin
+        if Status = Status::Processed then begin
+            Error(ProcessedErr);
+        end;
+    end;
+
+    trigger OnDelete()
+    begin
+        if Status = Status::Processed then begin
+            Error(ProcessedErr);
+        end;
+    end;
+
+    var
+        ProcessedErr: Label 'This record has already been processed and cannot be modified or deleted.';
 
 }
