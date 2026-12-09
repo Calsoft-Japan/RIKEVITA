@@ -380,6 +380,20 @@ table 50921 "RV Salesforce Order Staging"
         }
     }
 
+    trigger OnModify()
+    begin
+        if Status = Status::Processed then begin
+            Error(ProcessedErr);
+        end;
+    end;
+
+    trigger OnDelete()
+    begin
+        if Status = Status::Processed then begin
+            Error(ProcessedErr);
+        end;
+    end;
+
     /// <summary>
     /// Updates current sales header remarks with the provided description.
     /// </summary>
@@ -448,4 +462,7 @@ table 50921 "RV Salesforce Order Staging"
         Rec."Sales Contact Note".CreateInStream(InStream, TEXTENCODING::UTF8);
         exit(TypeHelper.TryReadAsTextWithSepAndFieldErrMsg(InStream, TypeHelper.LFSeparator(), Rec.FieldName("Sales Contact Note")));
     end;
+
+    var
+        ProcessedErr: Label 'This record has already been processed and cannot be modified or deleted.';
 }

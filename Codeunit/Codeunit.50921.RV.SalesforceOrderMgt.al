@@ -63,7 +63,7 @@ codeunit 50921 "RV Salesforce Order Mgt"
                 recSFTrans."Order Date" := recSFStaging."Order Date";
 
                 if recSFStaging."Sales Company" = '' then begin
-                    //recSFTrans."Sell-to Customer No." := recSFStaging."Bill Invoice to(Code)";
+                    // Local Order
                     recSFTrans."Sell-to Customer No." := recSFStaging."End Customer / Ship to(Code)";
                     recSFTrans."Bill-to Customer No." := recSFStaging."Bill Invoice to(Code)";
                     if recSFTrans."Action Type" in [recSFTrans."Action Type"::New, recSFTrans."Action Type"::Cancel] then begin
@@ -72,6 +72,8 @@ codeunit 50921 "RV Salesforce Order Mgt"
                         recSFTrans."Ship-to Code" := recSFStaging."After Enduser(Code)";
                     end;
                 end else begin
+                    //Oversea Order
+                    recSFTrans."External Document No." := recSFStaging."PCN No.";
                     recCust.Reset();
                     recCust.SetRange(Name, recSFStaging."Sales Company");
                     if recCust.Count = 1 then begin
@@ -106,6 +108,7 @@ codeunit 50921 "RV Salesforce Order Mgt"
                     recSFTrans."ETA" := recSFStaging."ETA(Request)";
                     recSFTrans."ETD" := recSFStaging."ETD(Request)";
                     recSFTrans."RVM PIC" := recSFStaging."Order PIC";
+                    recSFTrans."Sales Office Sales Rep" := CopyStr(recSFStaging."Sales Rep", 1, 50);
                     recSFTrans."Salesforce Remarks" := CopyStr(recSFStaging.GetRemarks(), 1, 250);
                     recSFTrans."Item No." := recSFStaging."Product Code1";
                     recSFTrans."Quantity" := recSFStaging."Qty1(kg)";
@@ -117,6 +120,7 @@ codeunit 50921 "RV Salesforce Order Mgt"
                     recSFTrans."ETA" := recSFStaging."After ETA(Request)";
                     recSFTrans."ETD" := recSFStaging."After ETD(Request)";
                     recSFTrans."RVM PIC" := recSFStaging."After Order PIC";
+                    recSFTrans."Sales Office Sales Rep" := CopyStr(recSFStaging."After Sales Rep", 1, 50);
                     recSFTrans."Salesforce Remarks" := CopyStr(recSFStaging.GetAfterRemarks(), 1, 250);
                     recSFTrans."Item No." := recSFStaging."After Product Name1(Code)";
                     recSFTrans."Quantity" := recSFStaging."After Qty1(kg)";
@@ -190,6 +194,7 @@ codeunit 50921 "RV Salesforce Order Mgt"
         recSalesHeader.Validate("Sell-to Customer No.", pSFTrans."Sell-to Customer No.");
         recSalesHeader.Validate("Bill-to Customer No.", pSFTrans."Bill-to Customer No.");
         recSalesHeader.Validate("Order Date", pSFTrans."Order Date");
+        recSalesHeader.Validate("External Document No.", pSFTrans."External Document No.");
         recSalesHeader.Validate("Ship-to Code", pSFTrans."Ship-to Code");
         if pSFTrans."Currency Code" = 'MYR' then begin
             recSalesHeader.Validate("Currency Code", '');
@@ -198,7 +203,9 @@ codeunit 50921 "RV Salesforce Order Mgt"
         end;
         recSalesHeader.Validate("RV_ETA", pSFTrans."ETA");
         recSalesHeader.Validate("RV_ETD", pSFTrans."ETD");
+        recSalesHeader.Validate("RV_RDD", pSFTrans."ETA");
         recSalesHeader.Validate("RV_RVM PIC", pSFTrans."RVM PIC");
+        recSalesHeader.Validate("RV_Sales Office Sales Rep.", pSFTrans."Sales Office Sales Rep");
         recSalesHeader.Validate("RV_Sales Force Remark", pSFTrans."Salesforce Remarks");
         recSalesHeader.Modify(true);
 
@@ -261,6 +268,7 @@ codeunit 50921 "RV Salesforce Order Mgt"
 
         if recSalesHeader."RV_ETA" <> pSFTrans."ETA" then begin
             recSalesHeader.Validate("RV_ETA", pSFTrans."ETA");
+            recSalesHeader.Validate("RV_RDD", pSFTrans."ETA");
             HeaderChanged := true;
         end;
 
@@ -271,6 +279,11 @@ codeunit 50921 "RV Salesforce Order Mgt"
 
         if recSalesHeader."RV_RVM PIC" <> pSFTrans."RVM PIC" then begin
             recSalesHeader.Validate("RV_RVM PIC", pSFTrans."RVM PIC");
+            HeaderChanged := true;
+        end;
+
+        if recSalesHeader."RV_Sales Office Sales Rep." <> pSFTrans."Sales Office Sales Rep" then begin
+            recSalesHeader.Validate("RV_Sales Office Sales Rep.", pSFTrans."Sales Office Sales Rep");
             HeaderChanged := true;
         end;
 
