@@ -107,7 +107,31 @@ table 50410 "RV.Available Invy. Line"
             Caption = 'Derive Unit of Measure';
             TableRelation = "Unit of Measure";
         }
-
+        field(22; "Grade(RSPO Type)"; Enum "RV RSPO Type")
+        {
+            Caption = 'Grade(RSPO Type)';
+        }
+        field(23; "Aging(ECR Aging Period)"; DateFormula)
+        {
+            Caption = 'Aging(ECR Aging Period)';
+        }
+        field(24; "Zone Code"; Code[20])
+        {
+            Caption = 'Zone Code';
+        }
+        field(25; "UOM Conversion"; decimal)
+        {
+            Caption = 'UOM Conversion';
+            DecimalPlaces = 0 : 5;
+        }
+        field(26; "In. Collected Date"; Date)
+        {
+            Caption = 'In. Collected Date';
+        }
+        field(27; "In. Collected Time"; Time)
+        {
+            Caption = 'In. Collected Time';
+        }
         field(101; "Base Unit Invy. Qty."; decimal)
         {
             Caption = 'Base Unit Invy. Qty.';

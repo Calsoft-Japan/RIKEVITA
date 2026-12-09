@@ -630,7 +630,7 @@ table 50505 "RV QC Header"
     var
         UserSetup: Record "User Setup";
         TextReverseErr: Label 'You don''t have permission to Reverse!';
-        TextReverseErr2: Label 'Please delete the related non-conformance data before run Reverse!';
+        TextReverseErr2: Label 'The related NC has been approved, you cannot reverse it!';
         NCHeader: Record "RV NC Header";
     begin
         if UserSetup.Get(UserId) then begin
@@ -643,9 +643,12 @@ table 50505 "RV QC Header"
             Error('You can not Reverse, because you need approval or Reject.');
         //Check the NC data has been created
         NCHeader.Reset();
-        NCHeader.SetRange("Ref. Order Type", Rec."Ref. Order Type");
-        NCHeader.SetRange("Order No.", Rec."Order No.");
-        if not NCHeader.IsEmpty then
+        NCHeader.SetRange("QC Type", Rec."QC Type");
+        NCHeader.SetRange("QC No.", Rec."QC No.");
+        //NCHeader.SetRange("Line No.", Rec."Line No.");
+        //if not NCHeader.IsEmpty then
+        if NCHeader.FindFirst() and
+        NCHeader."NC Status" in [NCHeader."NC Status"::Approved] then
             error(TextReverseErr2);
 
 

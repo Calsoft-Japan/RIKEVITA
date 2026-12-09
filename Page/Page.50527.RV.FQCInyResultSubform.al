@@ -50,7 +50,7 @@ page 50527 "RV FQC Iny. Result Subform"
                                 rec."Inventory Type"::BLCK:
                                     begin
                                         Rec."Transfer-to Location" := NCHeader."NC Location Code";
-                                        Rec."Transfer-to Bin" := RIKEVITASetup."NC Bin Code";
+                                        Rec."Transfer-to Bin" := NCHeader."Inspect Bin Code";
                                     end;
                                 rec."Inventory Type"::DISP:
                                     begin
@@ -118,7 +118,7 @@ page 50527 "RV FQC Iny. Result Subform"
                 rec."Inventory Type"::DMGE:
                     begin
                         Rec."Transfer-to Location" := NCHeader."NC Location Code";
-                        Rec."Transfer-to Bin" := RIKEVITASetup."NC Bin Code";
+                        Rec."Transfer-to Bin" := NCHeader."Inspect Bin Code";
                     end;
                 rec."Inventory Type"::STCK:
                     begin

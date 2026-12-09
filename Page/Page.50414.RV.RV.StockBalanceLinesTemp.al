@@ -29,6 +29,10 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Item Description 2 field.', Comment = '%';
                 }
+                field("Grade(RSPO Type)"; Rec."Grade(RSPO Type)")
+                {
+                    ToolTip = 'Specifies the value of the Grade (RSPO Type) field.', Comment = '%';
+                }
                 field("Item Type"; Rec."Item Type")
                 {
                     ToolTip = 'Specifies the value of the Item Type field.', Comment = '%';
@@ -71,7 +75,10 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Sub Lot No. field.', Comment = '%';
                 }*/
-
+                field("Zone Code"; Rec."Zone Code")
+                {
+                    ToolTip = 'Specifies the value of the Zone Code field.', Comment = '%';
+                }
                 field("Bin Code"; Rec."Bin Code")
                 {
                     ToolTip = 'Specifies the value of the Bin Code field.', Comment = '%';
@@ -94,6 +101,10 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Supp. Unit of Measure field.', Comment = '%';
                 }
+                field("UOM Conversion"; Rec."UOM Conversion")
+                {
+                    ToolTip = 'Specifies the value of the UOM Conversion field.', Comment = '%';
+                }
                 field("Mfg. Date"; Rec."Mfg. Date")
                 {
                     ToolTip = 'Specifies the value of the Mfg. Date field.', Comment = '%';
@@ -107,6 +118,20 @@ page 50414 "RV.Stock Balance Lines Temp"
                 {
                     ToolTip = 'Specifies the value of the Classification field.', Comment = '%';
                 }
+
+                field("Aging(ECR Aging Period)"; Rec."Aging(ECR Aging Period)")
+                {
+                    ToolTip = 'Specifies the value of the ECR Aging Period field.', Comment = '%';
+                }
+                field("In. Collected Date"; Rec."In. Collected Date")
+                {
+                    ToolTip = 'Specifies the value of the In. Collected Date field.', Comment = '%';
+                }
+                field("In. Collected Time"; Rec."In. Collected Time")
+                {
+                    ToolTip = 'Specifies the value of the In. Collected Time field.', Comment = '%';
+                }
+
                 /*field("Unit Cost 1"; Rec."Unit Cost 1")
                 {
                     ToolTip = 'Specifies the value of the Unit Cost 1 field.', Comment = '%';
@@ -379,6 +404,7 @@ page 50414 "RV.Stock Balance Lines Temp"
             ItemLedgerEntry2.SetFilter("Global Dimension 2 Code", ShortcutDimension2Code);
         end;
         if ItemLedgerEntry2.FindSet() then begin
+            DataCollectedTime := Time();
             repeat
                 //SiteCode := GetDimensionValue(ItemLedgerEntry2, GlobalRIKEVITASetup."SITE Dim. Code");
                 //OwnerCode := GetDimensionValue(ItemLedgerEntry2, GlobalRIKEVITASetup."Owner Dim. Code");
@@ -419,6 +445,9 @@ page 50414 "RV.Stock Balance Lines Temp"
         ItemUOM: Record "Item Unit of Measure";
         DefaultDim: Record "Default Dimension";
         QCHeader: Record "RV QC Header";
+        Bins: Record "Bin";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+
     begin
         GLSetup.Get();
         Rec.Init();
@@ -462,6 +491,7 @@ page 50414 "RV.Stock Balance Lines Temp"
             if BinMaster.Get(Rec.Location, WE."Bin Code") then
                 Rec.Classification := Format(BinMaster."RV_Invy. Status")
         end;
+
         QCHeader.Reset();
         QCHeader.SetRange("Item No.", ILE."Item No.");
         QCHeader.SetRange("lot No.", ILE."Lot No.");
@@ -488,6 +518,14 @@ page 50414 "RV.Stock Balance Lines Temp"
             Rec."Supp. Unit Qty." := Round(Rec."Base Unit Invy. Qty." / ItemUOM."Qty. per Unit of Measure", 0.00001);
         end;
         Rec."Expiration Date" := ILE."Expiration Date";
+        Rec."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
+        Rec.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        Rec."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        Rec."Grade(RSPO Type)" := item."RV_RSPO Type";
+        Rec."in. Collected Date" := Today();
+        Rec."In. Collected Time" := DataCollectedTime;
+        If Bins.get(ILE."Location Code", WE."Bin Code") then
+            Rec."Zone Code" := Bins."Zone Code";
         //Cost Information
         //not necessary display for SCM
         /*StandardCostElent.Reset();
@@ -667,4 +705,5 @@ page 50414 "RV.Stock Balance Lines Temp"
         ShortcutDimension1Code: Text;
         ShortcutDimension2Code: Text;
         ItemFilter: Text;
+        DataCollectedTime: Time;
 }

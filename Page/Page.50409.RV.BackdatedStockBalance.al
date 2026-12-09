@@ -155,6 +155,7 @@ page 50409 "RV Backdated Stock Balance"
                     if Rec."Item Filter" <> '' then
                         ItemLedgerEntry.SetFilter("Item No.", Rec."Item Filter");
                     if ItemLedgerEntry.FindSet() then begin
+                        DataCollectedTime := Time();
                         repeat
                             GroupKey := StrSubstNo('%1:%2%3:%4%5:%6%7:%8',
                                 StrLen(ItemLedgerEntry."Item No."), ItemLedgerEntry."Item No.",
@@ -239,6 +240,8 @@ page 50409 "RV Backdated Stock Balance"
         ItemUOM: Record "Item Unit of Measure";
         DefaultDim: Record "Default Dimension";
         QCHeader: Record "RV QC Header";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        Bins: Record Bin;
     begin
         GLSetup.Get();
         AvailableInvyLine.Init();
@@ -283,6 +286,16 @@ page 50409 "RV Backdated Stock Balance"
             if BinMaster.Get(AvailableInvyLine.Location, WE."Bin Code") then
                 AvailableInvyLine.Classification := Format(BinMaster."RV_Invy. Status")
         end;
+
+        AvailableInvyLine."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
+        ItemUNitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        availableInvyLine."Grade(RSPO Type)" := item."RV_RSPO Type";
+        availableInvyLine."in. Collected Date" := Today();
+        availableInvyLine."In. Collected Time" := DataCollectedTime;
+        If Bins.get(ILE."Location Code", WE."Bin Code") then
+            availableInvyLine."Zone Code" := Bins."Zone Code";
+
         QCHeader.Reset();
         QCHeader.SetRange("Item No.", ILE."Item No.");
         QCHeader.SetRange("lot No.", ILE."Lot No.");
@@ -528,7 +541,6 @@ page 50409 "RV Backdated Stock Balance"
         end;
     end;
 
-
     var
         AvailableInvyLine: record "RV.Available Invy. Line";
         GlobalRIKEVITASetup: Record "RV RIKEVITA Setup";
@@ -536,4 +548,5 @@ page 50409 "RV Backdated Stock Balance"
         StandardCostPeriod: Record "Standard Cost Element Period";
         GlobalGLSetup: Record "General Ledger Setup";
         EntryNo: Integer;
+        DataCollectedTime: Time;
 }

@@ -27,6 +27,10 @@ page 50410 "RV.Backdated Stock Lines"
                 {
                     ToolTip = 'Specifies the value of the Item Description 2 field.', Comment = '%';
                 }
+                field("Grade(RSPO Type)"; Rec."Grade(RSPO Type)")
+                {
+                    ToolTip = 'Specifies the value of the Grade (RSPO Type) field.', Comment = '%';
+                }
                 field("Item Type"; Rec."Item Type")
                 {
                     ToolTip = 'Specifies the value of the Item Type field.', Comment = '%';
@@ -70,6 +74,10 @@ page 50410 "RV.Backdated Stock Lines"
                     ToolTip = 'Specifies the value of the Sub Lot No. field.', Comment = '%';
                 }*/
 
+                field("Zone Code"; Rec."Zone Code")
+                {
+                    ToolTip = 'Specifies the value of the Zone Code field.', Comment = '%';
+                }
                 field("Bin Code"; Rec."Bin Code")
                 {
                     ToolTip = 'Specifies the value of the Bin Code field.', Comment = '%';
@@ -92,6 +100,10 @@ page 50410 "RV.Backdated Stock Lines"
                 {
                     ToolTip = 'Specifies the value of the Supp. Unit of Measure field.', Comment = '%';
                 }
+                field("UOM Conversion"; Rec."UOM Conversion")
+                {
+                    ToolTip = 'Specifies the value of the UOM Conversion field.', Comment = '%';
+                }
                 field("Mfg. Date"; Rec."Mfg. Date")
                 {
                     ToolTip = 'Specifies the value of the Mfg. Date field.', Comment = '%';
@@ -104,6 +116,18 @@ page 50410 "RV.Backdated Stock Lines"
                 field(Classification; Rec.Classification)
                 {
                     ToolTip = 'Specifies the value of the Classification field.', Comment = '%';
+                }
+                field("Aging(ECR Aging Period)"; Rec."Aging(ECR Aging Period)")
+                {
+                    ToolTip = 'Specifies the value of the ECR Aging Period field.', Comment = '%';
+                }
+                field("In. Collected Date"; Rec."In. Collected Date")
+                {
+                    ToolTip = 'Specifies the value of the In. Collected Date field.', Comment = '%';
+                }
+                field("In. Collected Time"; Rec."In. Collected Time")
+                {
+                    ToolTip = 'Specifies the value of the In. Collected Time field.', Comment = '%';
                 }
                 field("Unit Cost 1"; Rec."Unit Cost 1")
                 {
