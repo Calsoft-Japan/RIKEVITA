@@ -288,7 +288,10 @@ page 50409 "RV Backdated Stock Balance"
         end;
 
         AvailableInvyLine."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
-        ItemUNitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        If item."RV_Supp. Unit of Measure Code" <> '' then Begin
+            ItemUNitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+            availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        end;
         availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
         availableInvyLine."Grade(RSPO Type)" := item."RV_RSPO Type";
         availableInvyLine."in. Collected Date" := Today();

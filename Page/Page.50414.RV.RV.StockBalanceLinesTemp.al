@@ -280,7 +280,7 @@ page 50414 "RV.Stock Balance Lines Temp"
             Error('Inventory Valuation Date is not specified');
         GlobalRIKEVITASetup.Get();
         //Inventory Quantity and Amount Information
-        StandardCostPeriod.reset;
+        /*StandardCostPeriod.reset;
         StandardCostPeriod.Setfilter("Effective Start Date", '<=%1', InventoryValuationDate);
         StandardCostPeriod.Setfilter("Effective End Date", '>=%1', InventoryValuationDate);
         IF NOT StandardCostPeriod.FindLast() then begin
@@ -288,7 +288,7 @@ page 50414 "RV.Stock Balance Lines Temp"
                 Error('');
             StandardCostPeriod.Init();
         end;
-
+        */
         UpdateSITECODE;//update the SITE Dim. Code in Warehouse Entry table
 
         Rec.Reset();
@@ -309,6 +309,7 @@ page 50414 "RV.Stock Balance Lines Temp"
         if ItemFilter <> '' then
             ItemLedgerEntry.SetFilter("Item No.", ItemFilter);
         if ItemLedgerEntry.FindSet() then begin
+            DataCollectedTime := Time();
             repeat
                 GroupKey := StrSubstNo('%1:%2%3:%4%5:%6%7:%8',
                     StrLen(ItemLedgerEntry."Item No."), ItemLedgerEntry."Item No.",
@@ -404,7 +405,7 @@ page 50414 "RV.Stock Balance Lines Temp"
             ItemLedgerEntry2.SetFilter("Global Dimension 2 Code", ShortcutDimension2Code);
         end;
         if ItemLedgerEntry2.FindSet() then begin
-            DataCollectedTime := Time();
+            //DataCollectedTime := Time();
             repeat
                 //SiteCode := GetDimensionValue(ItemLedgerEntry2, GlobalRIKEVITASetup."SITE Dim. Code");
                 //OwnerCode := GetDimensionValue(ItemLedgerEntry2, GlobalRIKEVITASetup."Owner Dim. Code");
@@ -519,7 +520,10 @@ page 50414 "RV.Stock Balance Lines Temp"
         end;
         Rec."Expiration Date" := ILE."Expiration Date";
         Rec."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
-        Rec.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        If item."RV_Supp. Unit of Measure Code" <> '' then Begin
+            ItemUNitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+            Rec."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        end;
         Rec."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
         Rec."Grade(RSPO Type)" := item."RV_RSPO Type";
         Rec."in. Collected Date" := Today();

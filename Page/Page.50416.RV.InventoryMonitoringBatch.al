@@ -126,7 +126,7 @@ page 50416 "RV Invy. Monitoring Batch"
                     Rec.TestField("Inventory Valuation Date");
                     GlobalRIKEVITASetup.Get();
                     //Inventory Quantity and Amount Information
-                    StandardCostPeriod.reset;
+                    /*StandardCostPeriod.reset;
                     StandardCostPeriod.Setfilter("Effective Start Date", '<=%1', Rec."Inventory Valuation Date");
                     StandardCostPeriod.Setfilter("Effective End Date", '>=%1', Rec."Inventory Valuation Date");
                     IF NOT StandardCostPeriod.FindLast() then begin
@@ -134,6 +134,7 @@ page 50416 "RV Invy. Monitoring Batch"
                             Error('');
                         StandardCostPeriod.Init();
                     end;
+                    */
 
                     UpdateSITECODE;//update the SITE Dim. Code in Warehouse Entry table
                     AvailableInvyLine.Reset();
@@ -314,7 +315,10 @@ page 50416 "RV Invy. Monitoring Batch"
         AvailableInvyLine."Expiration Date" := ILE."Expiration Date";
 
         AvailableInvyLine."Aging(ECR Aging Period)" := Item."RV_ECR Ageing Period";
-        ItemUnitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+        If item."RV_Supp. Unit of Measure Code" <> '' then Begin
+            ItemUnitOfMeasure.Get(item."No.", item."RV_Supp. Unit of Measure Code");
+            availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
+        end;
         availableInvyLine."UOM Conversion" := itemUnitOfMeasure."Qty. per Unit of Measure";
         availableInvyLine."Grade(RSPO Type)" := item."RV_RSPO Type";
         availableInvyLine."in. Collected Date" := Today();
