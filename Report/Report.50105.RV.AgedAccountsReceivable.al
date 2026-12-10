@@ -517,13 +517,15 @@ report 50105 "RV Aged Accounts Receivable"
                             NumberOfLines += 1;
 
                             Clear(CurExchRateAmt);
-                            CurrExchRate.Reset();
+                            /* CurrExchRate.Reset();
                             CurrExchRate.SetCurrentKey("Currency Code", "Starting Date");
                             CurrExchRate.SetRange("Currency Code", CustLedgEntryEndingDate."Currency Code");
                             CurrExchRate.SetRange("Starting Date", 0D, CustLedgEntryEndingDate."Posting Date");
                             CurrExchRate.SetAscending("Starting Date", true);
                             if CurrExchRate.FindLast() then
-                                CurExchRateAmt := CurrExchRate."Relational Exch. Rate Amount";
+                                CurExchRateAmt := CurrExchRate."Relational Exch. Rate Amount"; */
+
+                            CurExchRateAmt := 1 / CustLedgEntryEndingDate.GetOriginalCurrencyFactor();
                         end;
 
                         trigger OnPostDataItem()
