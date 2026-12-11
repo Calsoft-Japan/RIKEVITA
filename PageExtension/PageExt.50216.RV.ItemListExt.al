@@ -6,7 +6,7 @@ pageextension 50216 "RV Item List Ext" extends "Item List"
 {
     layout
     {
-        addafter(Description)
+        /*addafter(Description)
         {
             field(RV_Grade; Rec.RV_Grade)
             {
@@ -14,5 +14,6 @@ pageextension 50216 "RV Item List Ext" extends "Item List"
                 ApplicationArea = all;
             }
         }
+        */
     }
 }

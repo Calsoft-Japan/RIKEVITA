@@ -125,7 +125,7 @@ page 50109 "RV RSPO Ratio"
         TempBOMBuff.DeleteAll();
 
         Item.Reset();
-        Item.SetRange("Inventory Posting Group", 'FP');
+        Item.SetFilter("Inventory Posting Group", 'FP*');
         Item.SetFilter("Production BOM No.", '<>""');
         if ItemFilter <> '' then
             Item.SetFilter("No.", ItemFilter);

@@ -10,7 +10,7 @@ pageextension 50200 "RV Item Card Ext" extends "Item Card"
 {
     layout
     {
-        addafter(Description)
+        /*addafter(Description)
         {
             field(RV_Grade; Rec.RV_Grade)
             {
@@ -18,7 +18,7 @@ pageextension 50200 "RV Item Card Ext" extends "Item Card"
                 ApplicationArea = all;
             }
 
-        }
+        }*/
 
         addafter("Base Unit of Measure")
         {

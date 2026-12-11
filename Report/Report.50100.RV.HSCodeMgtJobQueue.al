@@ -5,7 +5,7 @@
 report 50100 "RV HS Code Mgt JobQueue"
 {
     ApplicationArea = All;
-    Caption = 'RIKE HS Code Mgt JobQueue';
+    Caption = 'HS Code Management';
     UsageCategory = Tasks;
     ProcessingOnly = true;
     dataset
@@ -70,12 +70,12 @@ report 50100 "RV HS Code Mgt JobQueue"
 
 
             CuEmailAccount.GetAllAccounts(TempCuEmailAccount);
-            TempCuEmailAccount.Reset;
+            /*TempCuEmailAccount.Reset;
             TempCuEmailAccount.SetRange(Name, 'Current User');
             if TempCuEmailAccount.FindFirst() then
                 CU_Email.Send(CU_EmailMessage, TempCuEmailAccount)
-            else
-                CU_Email.Send(CU_EmailMessage);
+            else*/
+            CU_Email.Send(CU_EmailMessage);
         end;
     end;
 
