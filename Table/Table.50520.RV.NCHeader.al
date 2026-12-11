@@ -55,10 +55,10 @@ table 50520 "RV NC Header"
                     RIKEVITASetup.Get();
                     if "QC Type" = "QC Type"::FQC then begin
                         RIKEVITASetup.TestField("FP Inventory Posting Group");
-                        ProdOrderLine.SetRange("Inventory Posting Group", RIKEVITASetup."FP Inventory Posting Group");
+                        ProdOrderLine.SetFilter("Inventory Posting Group", RIKEVITASetup."FP Inventory Posting Group");
                     end else if "QC Type" = "QC Type"::PQC then begin
                         RIKEVITASetup.TestField("WIP Inventory Posting Group");
-                        ProdOrderLine.SetRange("Inventory Posting Group", RIKEVITASetup."WIP Inventory Posting Group");
+                        ProdOrderLine.SetFilter("Inventory Posting Group", RIKEVITASetup."WIP Inventory Posting Group");
                     end;
 
                     if (Page.RunModal(Page::"Prod. Order Line List", ProdOrderLine) = Action::LookupOK) then begin

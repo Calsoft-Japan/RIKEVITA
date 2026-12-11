@@ -417,7 +417,9 @@ codeunit 50603 "RV Post Prod Result Line Proc."
             exit(false);
         RVSetup.Get();
         RVSetup.TestField("FP Inventory Posting Group");
-        if Item."Inventory Posting Group" <> RVSetup."FP Inventory Posting Group" then
+        //if Item."Inventory Posting Group" <> RVSetup."FP Inventory Posting Group" then
+        //    exit(false);
+        if StrPos(FORMAT(RVSetup."FP Inventory Posting Group"), Format(Item."Inventory Posting Group")) = 0 then
             exit(false);
         RVSetup.TestField("FP Inter-Use Location");
         LocationCode := RVSetup."FP Inter-Use Location";

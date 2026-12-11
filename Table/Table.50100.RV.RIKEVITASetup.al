@@ -58,11 +58,12 @@ table 50100 "RV RIKEVITA Setup"
             TableRelation = "No. Series";
         }
 
-        field(114; "FP Inventory Posting Group"; Code[20])
+        field(114; "FP Inventory Posting Group"; Text[100])
         {
             DataClassification = CustomerContent;
             Caption = 'FP Inventory Posting Group';
             TableRelation = "Inventory Posting Group";
+            ValidateTableRelation = false;
         }
         field(115; "WIP Inventory Posting Group"; Code[20])
         {
