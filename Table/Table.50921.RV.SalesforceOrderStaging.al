@@ -382,9 +382,11 @@ table 50921 "RV Salesforce Order Staging"
 
     trigger OnModify()
     begin
+        /*
         if Status = Status::Processed then begin
             Error(ProcessedErr);
         end;
+        */
     end;
 
     trigger OnDelete()

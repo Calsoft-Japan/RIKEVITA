@@ -18,11 +18,11 @@ page 50922 "RV Salesforce Order Trans."
             {
                 field("Entry No."; Rec."Entry No.")
                 {
-                    Editable = IsRowEditable;
+                    Editable = false;
                 }
                 field("Staging Entry No."; Rec."Staging Entry No.")
                 {
-                    Editable = IsRowEditable;
+                    Editable = false;
                 }
                 field("Transaction Type"; Rec."Transaction Type")
                 {
@@ -118,11 +118,19 @@ page 50922 "RV Salesforce Order Trans."
                 }
                 field("Status"; Rec."Status")
                 {
-                    Editable = IsRowEditable;
+                    //Editable = IsRowEditable;
+
+                    trigger OnValidate()
+                    begin
+                        if (xRec.Status <> Enum::"RV Salesforce Trans Status"::"Process Error")
+                            or (Rec.Status <> Enum::"RV Salesforce Trans Status"::Interfaced) then begin
+                            Error('This status can''t be changed.');
+                        end;
+                    end;
                 }
                 field("Error Message"; Rec."Error Message")
                 {
-                    Editable = IsRowEditable;
+                    Editable = false;
                 }
 
             }

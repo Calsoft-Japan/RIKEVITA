@@ -18,7 +18,7 @@ page 50921 "RV Salesforce Order Staging"
             {
                 field("Entry No."; Rec."Entry No.")
                 {
-                    Editable = IsRowEditable;
+                    Editable = false;
                     ToolTip = 'Specifies the value of the Entry No. field.', Comment = '%';
                 }
                 field("Interface Date and Time"; Rec."Interface Date and Time")
@@ -390,7 +390,7 @@ page 50921 "RV Salesforce Order Staging"
                 }
                 field(Status; Rec.Status)
                 {
-                    Editable = IsRowEditable;
+                    Editable = false;
                     ToolTip = 'Specifies the value of the Status field.', Comment = '%';
                 }
             }

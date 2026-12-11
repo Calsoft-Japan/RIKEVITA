@@ -36,6 +36,11 @@ table 50922 "RV Salesforce Order Trans."
         {
             Caption = 'Order No.';
             DataClassification = ToBeClassified;
+
+            trigger OnValidate()
+            begin
+                InitTransData();
+            end;
         }
         field(6; "CR No."; Code[20])
         {
@@ -142,6 +147,13 @@ table 50922 "RV Salesforce Order Trans."
         {
             Caption = 'Status';
             DataClassification = ToBeClassified;
+            trigger OnValidate()
+            begin
+                if (xRec.Status <> Enum::"RV Salesforce Trans Status"::"Process Error")
+                    or (Rec.Status <> Enum::"RV Salesforce Trans Status"::Interfaced) then begin
+                    Error(StatusChangeErr);
+                end;
+            end;
         }
         field(25; "Error Message"; Text[2048])
         {
@@ -170,9 +182,11 @@ table 50922 "RV Salesforce Order Trans."
 
     trigger OnModify()
     begin
+        /*
         if Status = Status::Processed then begin
             Error(ProcessedErr);
         end;
+        */
     end;
 
     trigger OnDelete()
@@ -182,7 +196,51 @@ table 50922 "RV Salesforce Order Trans."
         end;
     end;
 
+    local procedure InitTransData()
+    var
+        recSFTrans: Record "RV Salesforce Order Trans.";
+    begin
+        if "Action Type" = "Action Type"::New then
+            exit;
+        if "Order No." = '' then
+            exit;
+
+        recSFTrans.Reset();
+        recSFTrans.SetRange("Order No.", "Order No.");
+        if not recSFTrans.FindLast() then
+            exit;
+
+        if "Order No." <> xRec."Order No." then
+            if not Confirm(InitTransQst) then
+                exit;
+
+        "Transaction Type" := recSFTrans."Transaction Type";
+        "CR No." := recSFTrans."CR No.";
+        "Order Date" := recSFTrans."Order Date";
+        "External Document No." := recSFTrans."External Document No.";
+        "Sell-to Customer No." := recSFTrans."Sell-to Customer No.";
+        "Sell-to Customer Name" := recSFTrans."Sell-to Customer Name";
+        "Bill-to Customer No." := recSFTrans."Bill-to Customer No.";
+        "Bill-to Customer Name" := recSFTrans."Bill-to Customer Name";
+        "Ship-to Code" := recSFTrans."Ship-to Code";
+        "Ship-to Customer Name" := recSFTrans."Ship-to Customer Name";
+        "Currency Code" := recSFTrans."Currency Code";
+        "ETA" := recSFTrans."ETA";
+        "ETD" := recSFTrans."ETD";
+        "RVM PIC" := recSFTrans."RVM PIC";
+        "Sales Office Sales Rep" := recSFTrans."Sales Office Sales Rep";
+        "Salesforce Remarks" := recSFTrans."Salesforce Remarks";
+        "Item No." := recSFTrans."Item No.";
+        "Item Description" := recSFTrans."Item Description";
+        "Quantity" := recSFTrans."Quantity";
+        "Unit of Measure Code" := recSFTrans."Unit of Measure Code";
+        "Unit Price" := recSFTrans."Unit Price";
+
+    end;
+
     var
         ProcessedErr: Label 'This record has already been processed and cannot be modified or deleted.';
+        InitTransQst: Label 'All fields will be updated to match the latest transaction with the same Order No., Continue?';
+        StatusChangeErr: Label 'This status can''t be changed.';
 
 }
