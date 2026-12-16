@@ -179,7 +179,7 @@ report 50201 "RV Pre Packing List Report"
                         TempNo: Integer;
                         oldContainerNo: Text;
                         TempLotNo: Code[50];
-                        ItemReference: Record "Item Reference";
+                        ItemDescriptionMapping: Record "Item Description Mapping";
                     begin
                         chr10 := 10;
                         LotNoNumber := 0;
@@ -202,26 +202,24 @@ report 50201 "RV Pre Packing List Report"
                         end;
 
                         if ItemDescriptionOption = 0 then begin
-                            ItemReference.Reset();
-                            ItemReference.SetRange("Item No.", "Item No.");
-                            ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                            ItemReference.SetFilter("Reference Type No.", '');
-                            if ItemReference.FindFirst() then begin
-                                Description := ItemReference.Description;
-                                Description2 := ItemReference."Description 2";
+                            ItemDescriptionMapping.Reset();
+                            ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                            ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
+                            if ItemDescriptionMapping.FindFirst() then begin
+                                Description := ItemDescriptionMapping."Item Description";
+                                Description2 := ItemDescriptionMapping."Item Description 2";
                             end else begin
-                                Error(StrSubstNo(ErrorMessage, "Item No.", ''));
+                                Error(StrSubstNo(ErrorMessage, "Item No.", 'Product Standard'));
                             end;
                         end else if ItemDescriptionOption = 2 then begin
-                            ItemReference.Reset();
-                            ItemReference.SetRange("Item No.", "Item No.");
-                            ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                            ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
-                            if ItemReference.FindFirst() then begin
-                                Description := ItemReference.Description;
-                                Description2 := ItemReference."Description 2";
+                            ItemDescriptionMapping.Reset();
+                            ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                            ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
+                            if ItemDescriptionMapping.FindFirst() then begin
+                                Description := ItemDescriptionMapping."Item Description";
+                                Description2 := ItemDescriptionMapping."Item Description 2";
                             end else begin
-                                Error(StrSubstNo(ErrorMessage, "Item No.", "Sell-to Customer No."));
+                                Error(StrSubstNo(ErrorMessage, "Item No.", 'Customer Specification'));
                             end;
                         end;
 
@@ -291,24 +289,22 @@ report 50201 "RV Pre Packing List Report"
                                 RecItem.Get(TempWarehousePackingInfo."Item No.");
                                 ItemDescription := RecItem.Description;
                                 if ItemDescriptionOption = 0 then begin
-                                    ItemReference.Reset();
-                                    ItemReference.SetRange("Item No.", "Item No.");
-                                    ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                                    ItemReference.SetFilter("Reference Type No.", '');
-                                    if ItemReference.FindFirst() then begin
-                                        ItemDescription := ItemReference.Description;
+                                    ItemDescriptionMapping.Reset();
+                                    ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                                    ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
+                                    if ItemDescriptionMapping.FindFirst() then begin
+                                        ItemDescription := ItemDescriptionMapping."Item Description";
                                     end else begin
-                                        Error(StrSubstNo(ErrorMessage, "Item No.", ''));
+                                        Error(StrSubstNo(ErrorMessage, "Item No.", 'Product Standard'));
                                     end;
                                 end else if ItemDescriptionOption = 2 then begin
-                                    ItemReference.Reset();
-                                    ItemReference.SetRange("Item No.", "Item No.");
-                                    ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                                    ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
-                                    if ItemReference.FindFirst() then begin
-                                        ItemDescription := ItemReference.Description;
+                                    ItemDescriptionMapping.Reset();
+                                    ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                                    ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
+                                    if ItemDescriptionMapping.FindFirst() then begin
+                                        ItemDescription := ItemDescriptionMapping."Item Description";
                                     end else begin
-                                        Error(StrSubstNo(ErrorMessage, "Item No.", "Sell-to Customer No."));
+                                        Error(StrSubstNo(ErrorMessage, "Item No.", 'Customer Specification'));
                                     end;
                                 end;
 
@@ -418,7 +414,7 @@ report 50201 "RV Pre Packing List Report"
                     {
                         Caption = 'Item Description';
                         ApplicationArea = All;
-                        OptionCaption = 'Product standard,Item Description,Customer Specification';
+                        OptionCaption = 'Product Standard,Item Description,Customer Specification';
                     }
                 }
             }
@@ -454,7 +450,7 @@ report 50201 "RV Pre Packing List Report"
         chr10: Char;
         ItemDescriptionOption: Option;
         ItemDescription: Text[100];
-        ErrorMessage: Label 'Please add Description and Description 2 in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
+        ErrorMessage: Label 'Please add Item Description and Item Description 2 in Item Description Mapping for Item No.: %1 with Category: %2.';
 
     trigger OnPreReport()
     begin

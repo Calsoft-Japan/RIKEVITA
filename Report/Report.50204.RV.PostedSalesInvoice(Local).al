@@ -114,8 +114,8 @@ report 50204 "RV Posted Sales Invoice(Local)"
                 trigger OnAfterGetRecord()
                 var
                     RecItem: Record Item;
-                    ItemReference: Record "Item Reference";
                     SalesCommentLine: Record "Sales Comment Line";
+                    ItemDescriptionMapping: Record "Item Description Mapping";
                     chr10: Char;
                 begin
                     chr10 := 10;
@@ -128,26 +128,24 @@ report 50204 "RV Posted Sales Invoice(Local)"
                     BaseUnitofMeasure := RecItem."RV_Supp. Unit of Measure Code";
 
                     if ItemDescriptionOption = 0 then begin
-                        ItemReference.Reset();
-                        ItemReference.SetRange("Item No.", "No.");
-                        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                        ItemReference.SetFilter("Reference Type No.", '');
-                        if ItemReference.FindFirst() then begin
-                            Descriptions := ItemReference.Description + Format(chr10);
-                            if ItemReference."Description 2" <> '' then
-                                Descriptions += ItemReference."Description 2" + Format(chr10);
+                        ItemDescriptionMapping.Reset();
+                        ItemDescriptionMapping.SetRange("Item No.", "No.");
+                        ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
+                        if ItemDescriptionMapping.FindFirst() then begin
+                            Descriptions := ItemDescriptionMapping."Item Description" + Format(chr10);
+                            if ItemDescriptionMapping."Item Description 2" <> '' then
+                                Descriptions += ItemDescriptionMapping."Item Description 2" + Format(chr10);
                         end else begin
                             Error(StrSubstNo(ErrorMessage, "No.", ''));
                         end;
                     end else if ItemDescriptionOption = 2 then begin
-                        ItemReference.Reset();
-                        ItemReference.SetRange("Item No.", "No.");
-                        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                        ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
-                        if ItemReference.FindFirst() then begin
-                            Descriptions := ItemReference.Description + Format(chr10);
-                            if ItemReference."Description 2" <> '' then
-                                Descriptions += ItemReference."Description 2" + Format(chr10);
+                        ItemDescriptionMapping.Reset();
+                        ItemDescriptionMapping.SetRange("Item No.", "No.");
+                        ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
+                        if ItemDescriptionMapping.FindFirst() then begin
+                            Descriptions := ItemDescriptionMapping."Item Description" + Format(chr10);
+                            if ItemDescriptionMapping."Item Description 2" <> '' then
+                                Descriptions += ItemDescriptionMapping."Item Description 2" + Format(chr10);
                         end else begin
                             Error(StrSubstNo(ErrorMessage, "No.", "Sell-to Customer No."));
                         end;
@@ -260,7 +258,7 @@ report 50204 "RV Posted Sales Invoice(Local)"
                     {
                         Caption = 'Item Description';
                         ApplicationArea = All;
-                        OptionCaption = 'Product standard,Item Description,Customer Specification';
+                        OptionCaption = 'Product Standard,Item Description,Customer Specification';
                     }
                 }
             }
@@ -280,7 +278,7 @@ report 50204 "RV Posted Sales Invoice(Local)"
         QRCode: Boolean;
         QRCodeText: Text;
         ItemDescriptionOption: Option;
-        ErrorMessage: Label 'Please add Description and Description 2 in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
+        ErrorMessage: Label 'Please add Item Description and Item Description 2 in Item Description Mapping for Item No.: %1 with Category: %2.';
 
     trigger OnPreReport()
     begin

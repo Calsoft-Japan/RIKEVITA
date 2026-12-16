@@ -113,7 +113,7 @@ report 50200 "RV Delivery Order Report"
                     RecItem: Record Item;
                     ItemUOM: Record "Item Unit of Measure";
                     QtyperUnitofMeasure: Decimal;
-                    ItemReference: Record "Item Reference";
+                    ItemDescriptionMapping: Record "Item Description Mapping";
                 begin
                     LotNo := '';
                     QuantityKGValue := '';
@@ -129,26 +129,24 @@ report 50200 "RV Delivery Order Report"
                     end;
 
                     if ItemDescriptionOption = 0 then begin
-                        ItemReference.Reset();
-                        ItemReference.SetRange("Item No.", SalesShipmentLine."No.");
-                        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                        ItemReference.SetFilter("Reference Type No.", '');
-                        if ItemReference.FindFirst() then begin
-                            Description := ItemReference.Description;
-                            Description2 := ItemReference."Description 2";
+                        ItemDescriptionMapping.Reset();
+                        ItemDescriptionMapping.SetRange("Item No.", SalesShipmentLine."No.");
+                        ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
+                        if ItemDescriptionMapping.FindFirst() then begin
+                            Description := ItemDescriptionMapping."Item Description";
+                            Description2 := ItemDescriptionMapping."Item Description 2";
                         end else begin
-                            Error(StrSubstNo(ErrorMessage, SalesShipmentLine."No.", ''));
+                            Error(StrSubstNo(ErrorMessage, SalesShipmentLine."No.", 'Product Standard'));
                         end;
                     end else if ItemDescriptionOption = 2 then begin
-                        ItemReference.Reset();
-                        ItemReference.SetRange("Item No.", SalesShipmentLine."No.");
-                        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                        ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
-                        if ItemReference.FindFirst() then begin
-                            Description := ItemReference.Description;
-                            Description2 := ItemReference."Description 2";
+                        ItemDescriptionMapping.Reset();
+                        ItemDescriptionMapping.SetRange("Item No.", SalesShipmentLine."No.");
+                        ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
+                        if ItemDescriptionMapping.FindFirst() then begin
+                            Description := ItemDescriptionMapping."Item Description";
+                            Description2 := ItemDescriptionMapping."Item Description 2";
                         end else begin
-                            Error(StrSubstNo(ErrorMessage, SalesShipmentLine."No.", "Sell-to Customer No."));
+                            Error(StrSubstNo(ErrorMessage, SalesShipmentLine."No.", 'Customer Specification'));
                         end;
                     end;
 
@@ -223,7 +221,7 @@ report 50200 "RV Delivery Order Report"
                     {
                         Caption = 'Item Description';
                         ApplicationArea = All;
-                        OptionCaption = 'Product standard,Item Description,Customer Specification';
+                        OptionCaption = 'Product Standard,Item Description,Customer Specification';
                     }
                 }
             }
@@ -244,7 +242,7 @@ report 50200 "RV Delivery Order Report"
         ItemBUOM: Text;
         CerfiticateNo: Text;
         ItemDescriptionOption: Option;
-        ErrorMessage: Label 'Please add Description and Description 2 in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
+        ErrorMessage: Label 'Please add Item Description and Item Description 2 in Item Description Mapping for Item No.: %1 with Category: %2.';
 
     trigger OnPreReport()
     begin
