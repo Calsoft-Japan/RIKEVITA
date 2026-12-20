@@ -117,9 +117,9 @@ table 50508 "RV QA Header"
         {
             Caption = 'Revision No.';
         }
-        field(26; "Item Reference Description"; Text[100])
+        field(26; "Product Standard"; Text[200])
         {
-            Caption = 'Item Reference Description';
+            Caption = 'Product Standard';
         }
         field(27; "Sales Order No."; Text[250])
         {
@@ -128,15 +128,15 @@ table 50508 "RV QA Header"
         field(28; "Item Description Option"; Option)
         {
             Caption = 'Item Description Option';
-            OptionMembers = "Product standard","Item Description","Customer Specification";
+            OptionMembers = "Product Standard","Item Description","Customer Specification","COA Specification";
         }
         field(29; "Sales Order No Text"; Text[1000])
         {
             Caption = 'Sales Order No Text';
         }
-        field(30; "Customer Item Reference"; Text[100])
+        field(30; "Customer Specification"; Text[200])
         {
-            Caption = 'Customer Item Reference';
+            Caption = 'Customer Specification';
         }
         field(31; "Date Calculation(Default)"; Enum "RV Date Calculation")
         {
@@ -145,6 +145,10 @@ table 50508 "RV QA Header"
         field(32; "Date Calculation (COA Report)"; Enum "RV Date Calculation")
         {
             Caption = 'Date Calculation (COA Report)';
+        }
+        field(33; "COA Specification"; Text[200])
+        {
+            Caption = 'COA Specification';
         }
         field(100; "Line No."; Integer)
         {
@@ -225,8 +229,9 @@ table 50508 "RV QA Header"
         "QA Checked Remark" := '';
         "QA Approved Remark" := '';
         Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
-        "Item Reference Description" := '';
-        "Customer Item Reference" := '';
+        "Product Standard" := '';
+        "Customer Specification" := '';
+        "COA Specification" := '';
         "Sales Order No." := '';
         Clear(Rec."Date Calculation(Default)");
         Clear(Rec."Date Calculation (COA Report)");
@@ -281,35 +286,37 @@ table 50508 "RV QA Header"
             Error(TextCheckErr);
     end;
 
-    procedure GetItemReferenceDescription()
+    procedure GetFromItemDescMapping(ItemDescriptionCategory: Enum Category; var ProductStandard: Text[200])
     var
-        ItemReference: Record "Item Reference";
-        ErrorMessage: Label 'Item Reference Description is not found for Item No. %1 and Customer No. %2';
+        ItemDescriptionMapping: Record "Item Description Mapping";
     begin
-        ItemReference.Reset();
-        ItemReference.SetRange("Item No.", Rec."Item No.");
-        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-        ItemReference.SetFilter("Reference Type No.", '');
-        if ItemReference.FindFirst() then begin
-            Rec."Item Reference Description" := ItemReference.Description;
+        //Item + customer + ship-to
+        ItemDescriptionMapping.Reset();
+        ItemDescriptionMapping.SetRange("Category", ItemDescriptionCategory);
+        ItemDescriptionMapping.SetRange("Item No.", Rec."Item No.");
+        ItemDescriptionMapping.SetRange("Sell-to Customer No.", Rec."Ship-to Customer No.");
+        ItemDescriptionMapping.SetRange("Ship-to Code", Rec."Ship-to Code");
+        if ItemDescriptionMapping.FindFirst() then begin
+            ProductStandard := ItemDescriptionMapping."Item Description";
         end else begin
-            Rec."Customer Item Reference" := '';
-        end;
-    end;
-
-    procedure GetCustomerItemReference()
-    var
-        ItemReference: Record "Item Reference";
-        ErrorMessage: Label 'Item Reference Description is not found for Item No. %1 and Customer No. %2';
-    begin
-        ItemReference.Reset();
-        ItemReference.SetRange("Item No.", Rec."Item No.");
-        ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-        ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
-        if ItemReference.FindFirst() then begin
-            Rec."Customer Item Reference" := ItemReference.Description;
-        end else begin
-            Rec."Customer Item Reference" := '';
+            //Item + customer
+            ItemDescriptionMapping.SetRange("Category", ItemDescriptionCategory);
+            ItemDescriptionMapping.SetRange("Item No.", Rec."Item No.");
+            ItemDescriptionMapping.SetRange("Sell-to Customer No.", Rec."Ship-to Customer No.");
+            ItemDescriptionMapping.SetRange("Ship-to Code", '');
+            if ItemDescriptionMapping.FindFirst() then begin
+                ProductStandard := ItemDescriptionMapping."Item Description";
+            end else begin
+                //Item
+                ItemDescriptionMapping.SetRange("Category", ItemDescriptionCategory);
+                ItemDescriptionMapping.SetRange("Item No.", Rec."Item No.");
+                ItemDescriptionMapping.SetRange("Sell-to Customer No.", '');
+                ItemDescriptionMapping.SetRange("Ship-to Code", '');
+                if ItemDescriptionMapping.FindFirst() then
+                    ProductStandard := ItemDescriptionMapping."Item Description"
+                else
+                    ProductStandard := '';
+            end;
         end;
     end;
 
@@ -587,21 +594,10 @@ table 50508 "RV QA Header"
                 end;
 
                 Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
-                GetItemReferenceDescription();
-                GetCustomerItemReference();
+                GetFromItemDescMapping(Category::"Product Standard", Rec."Product Standard");
+                GetFromItemDescMapping(Category::"Customer Specification", Rec."Customer Specification");
+                GetFromItemDescMapping(Category::"COA Specification", Rec."COA Specification");
                 GetDateCalculation();
-                /*
-                ItemReference.reset;
-                ItemReference.SetRange("Item No.", PostedWhShipLine."Item No.");
-                ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
-                ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                if ItemReference.FindFirst() then
-                    Rec."Item Reference Description" := ItemReference.Description
-                else
-                    Rec."Item Reference Description" := '';
-
-                Rec."Customer Item Reference" := Rec."Item Reference Description";
-                */
 
                 if PostedWhShipHeader.Get(Rec."Order No.") then
                     Rec."Final Destination" := PostedWhShipHeader."RV_Final Destination";
@@ -681,21 +677,10 @@ table 50508 "RV QA Header"
                 end;
 
                 Rec."Item Description Option" := Rec."Item Description Option"::"Product standard";
-                GetItemReferenceDescription();
-                GetCustomerItemReference();
+                GetFromItemDescMapping(Category::"Product Standard", Rec."Product Standard");
+                GetFromItemDescMapping(Category::"Customer Specification", Rec."Customer Specification");
+                GetFromItemDescMapping(Category::"COA Specification", Rec."COA Specification");
                 GetDateCalculation();
-                /*
-                ItemReference.reset;
-                ItemReference.SetRange("Item No.", WhShipline."Item No.");
-                ItemReference.SetRange("Reference Type No.", Rec."Ship-to Customer No.");
-                ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                if ItemReference.FindFirst() then
-                    Rec."Item Reference Description" := ItemReference.Description
-                else
-                    Rec."Item Reference Description" := '';
-
-                Rec."Customer Item Reference" := Rec."Item Reference Description";
-                */
 
                 if WhShipHeader.Get(Rec."Order No.") then
                     Rec."Final Destination" := WhShipHeader."RV_Final Destination";

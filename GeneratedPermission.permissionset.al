@@ -1,7 +1,8 @@
 permissionset 50100 GeneratedPermission
 {
     Assignable = true;
-    Permissions = tabledata "RV Charge Calc. Header"=RIMD,
+    Permissions = tabledata "Item Description Mapping"=RIMD,
+        tabledata "RV Charge Calc. Header"=RIMD,
         tabledata "RV Charge Calc. Line"=RIMD,
         tabledata "RV Cost Element Category"=RIMD,
         tabledata "RV Cust. COA Report Setting"=RIMD,
@@ -66,6 +67,7 @@ permissionset 50100 GeneratedPermission
         tabledata "RV_RSPO Ratio"=RIMD,
         tabledata "Standard Cost Element Details"=RIMD,
         tabledata "Standard Cost Element Period"=RIMD,
+        table "Item Description Mapping"=X,
         table "RV Charge Calc. Header"=X,
         table "RV Charge Calc. Line"=X,
         table "RV Cost Element Category"=X,
@@ -193,6 +195,7 @@ permissionset 50100 GeneratedPermission
         page "COA Internal Spec. List"=X,
         page "ISO Symbol Image FactBox"=X,
         page "ISO Symbol Setting"=X,
+        page "Item Description Mapping List"=X,
         page "OB Data Update Tool"=X,
         page "RIKEVITA Setup"=X,
         page "RV Backdated Stock Balance"=X,

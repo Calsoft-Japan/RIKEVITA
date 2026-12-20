@@ -340,15 +340,13 @@ report 50500 "RV_COA Report"
                         OutputNo += 1;
                     end;
                     if "QA Header"."Item Description Option" = 0 then begin
-
-                        PRODUCTText := "QA Header"."Item reference Description";
-
+                        PRODUCTText := "QA Header"."Product Standard";
                     end else if "QA Header"."Item Description Option" = 1 then begin
-
                         PRODUCTText := "QA Header"."Item Description";
-
                     end else if "QA Header"."Item Description Option" = 2 then begin
-                        PRODUCTText := "QA Header"."Customer Item Reference";
+                        PRODUCTText := "QA Header"."Customer Specification";
+                    end else if "QA Header"."Item Description Option" = 3 then begin
+                        PRODUCTText := "QA Header"."COA Specification";
                     end;
                 end;
 

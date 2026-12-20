@@ -74,7 +74,17 @@ page 50512 "RV COA List"
                     ApplicationArea = All;
                     Editable = false;
                 }
-                field("Item Reference Description"; Rec."Item Reference Description")
+                field("Product Standard"; Rec."Product Standard")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+                field("Customer Specification"; Rec."Customer Specification")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+                field("COA Specification"; Rec."COA Specification")
                 {
                     ApplicationArea = All;
                     Editable = false;

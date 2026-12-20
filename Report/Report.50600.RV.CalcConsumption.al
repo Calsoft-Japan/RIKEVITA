@@ -230,7 +230,13 @@ report 50600 "RV Calc. Consumption"
             ProdOrderLine."Location Code",
             ProdOrderLine."Routing No.")
         then
-            exit(ItemLocationRoutingBin."Bin Code");
+            exit(ItemLocationRoutingBin."Bin Code")
+        else
+            if ItemLocationRoutingBin.Get(
+                '',
+                ProdOrderLine."Location Code",
+                ProdOrderLine."Routing No.") then
+                exit(ItemLocationRoutingBin."Bin Code");
 
         exit('');
     end;

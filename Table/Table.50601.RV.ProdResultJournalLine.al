@@ -71,6 +71,7 @@ table 50601 "RV Prod. Result Journal Line"
                     "output item description" := '';
                     UOM := '';
                     "location code" := '';
+                    "Bin Code" := '';
                 end else begin
                     ProdOrderLine.SetFilterByReleasedOrderNo(Rec."Prod. Order No.");
                     ProdOrderLine.SetRange("Item No.", Rec."Output Item No.");
@@ -79,6 +80,7 @@ table 50601 "RV Prod. Result Journal Line"
                     "Prod. Order Line No." := ProdOrderLine."Line No.";
                     "Routing No." := ProdOrderLine."Routing No.";
                     "location code" := ProdOrderLine."Location Code";
+
                     if rec.uom = '' then
                         case "Data Type" of
                             "RV Prod. Results Data Type"::"Planned Output",
@@ -88,10 +90,6 @@ table 50601 "RV Prod. Result Journal Line"
                                     item.get("Output Item No.");
                                     "Output Item Description" := item."Description";
                                     Validate(rec."UOM", ProdOrderLine."Unit of Measure Code");
-                                    if ItemLocationRoutingBin.Get(ProdOrderLine."Item No.", ProdOrderLine."Location Code", ProdOrderLine."Routing No.") then
-                                        "Bin Code" := ItemLocationRoutingBin."Bin Code"
-                                    else
-                                        "Bin Code" := ProdOrderLine."Bin Code";
                                     // end;
                                 end;
                             "RV Prod. Results Data Type"::"Planned Consumption",
@@ -102,6 +100,20 @@ table 50601 "RV Prod. Result Journal Line"
                                     "Output Item Description" := item."Description";
                                 end;
                         end;
+                end;
+
+                if rec."Data Type" IN
+                            ["RV Prod. Results Data Type"::"Planned Output",
+                            "RV Prod. Results Data Type"::"Adjust Output",
+                            "RV Prod. Results Data Type"::"By-Product Output"] then begin
+                    if ProdOrderLine."Bin Code" <> '' then
+                        "Bin Code" := ProdOrderLine."Bin Code"
+                    else if ItemLocationRoutingBin.Get(ProdOrderLine."Item No.", ProdOrderLine."Location Code", ProdOrderLine."Routing No.") then
+                        "Bin Code" := ItemLocationRoutingBin."Bin Code"
+                    else if ItemLocationRoutingBin.Get('', ProdOrderLine."Location Code", ProdOrderLine."Routing No.") then
+                        "Bin Code" := ItemLocationRoutingBin."Bin Code"
+                    else
+                        "Bin Code" := '';
                 end;
             end;
 
@@ -462,7 +474,14 @@ table 50601 "RV Prod. Result Journal Line"
             Rec."Location Code",
             Rec."Routing No.")
         then
-            Rec."Bin Code" := ItemLocationRoutingBin."Bin Code";
+            Rec."Bin Code" := ItemLocationRoutingBin."Bin Code"
+        else
+            if ItemLocationRoutingBin.Get(
+                '',
+                Rec."Location Code",
+                Rec."Routing No.")
+            then
+                Rec."Bin Code" := ItemLocationRoutingBin."Bin Code";
     end;
 
     procedure InitializeLine()

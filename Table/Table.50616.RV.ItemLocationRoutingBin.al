@@ -12,7 +12,7 @@ table 50616 "RV Item Location Routing Bin"
         field(1; "Item No."; Code[20])
         {
             Caption = 'Item No.';
-            NotBlank = true;
+            // NotBlank = true;
             TableRelation = Item."No.";
         }
         field(2; "Location Code"; Code[10])
@@ -36,7 +36,6 @@ table 50616 "RV Item Location Routing Bin"
         {
             Caption = 'Bin Code';
             TableRelation = Bin.Code where("Location Code" = field("Location Code"));
-            NotBlank = true;
         }
     }
 
@@ -50,11 +49,24 @@ table 50616 "RV Item Location Routing Bin"
 
     trigger OnInsert()
     begin
-        rec.TestField("Bin Code");
+        CheckRequiredFields();
     end;
 
     trigger OnModify()
     begin
-        rec.TestField("Bin Code");
+        CheckRequiredFields();
+    end;
+
+    trigger OnRename()
+    begin
+        Rec.TestField("Location Code");
+        Rec.TestField("Routing No.");
+    end;
+
+    local procedure CheckRequiredFields()
+    begin
+        Rec.TestField("Location Code");
+        Rec.TestField("Routing No.");
+        Rec.TestField("Bin Code");
     end;
 }

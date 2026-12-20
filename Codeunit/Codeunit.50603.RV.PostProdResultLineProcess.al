@@ -384,9 +384,17 @@ codeunit 50603 "RV Post Prod Result Line Proc."
             ProdOrderLine."Item No.",
             ProdOrderLine."Location Code",
             ProdOrderLine."Routing No.")
-        then
+        then begin
             if ItemLocationRoutingBin."Bin Code" <> '' then
                 ProdOrderLine.Validate("Bin Code", ItemLocationRoutingBin."Bin Code");
+        end else begin
+            if ItemLocationRoutingBin.Get(
+                '',
+                ProdOrderLine."Location Code",
+                ProdOrderLine."Routing No.") then
+                if ItemLocationRoutingBin."Bin Code" <> '' then
+                    ProdOrderLine.Validate("Bin Code", ItemLocationRoutingBin."Bin Code");
+        end;
     end;
 
     // 1) 生产订单刷新（Calculate Prod. Order）

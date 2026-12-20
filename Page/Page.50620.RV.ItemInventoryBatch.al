@@ -106,7 +106,7 @@ page 50620 "RV Item Inventory Batch"
                     GeneralLedgerSetup.Get();
                     GeneralLedgerSetup.TestField("Global Dimension 1 Code");
                     GeneralLedgerSetup.TestField("Amount Rounding Precision");
-                    StandardCostPeriod.SetFilter("Effective Start Date", '<=%1', Rec."Ending Date");
+                    StandardCostPeriod.SetFilter("Effective Start Date", '<=%1', Rec."Starting Date");
                     StandardCostPeriod.SetFilter("Effective End Date", '>=%1', Rec."Ending Date");
                     HasStandardCostPeriod := StandardCostPeriod.FindLast();
                     if not HasStandardCostPeriod then
@@ -284,6 +284,7 @@ page 50620 "RV Item Inventory Batch"
     begin
         SetPeriodFilters(ItemMovement, DimensionCode);
         ItemMovement.SetRange(ItemLedgerEntryType, ValueEntry."Item Ledger Entry Type"::Purchase);
+
         ItemMovement.SetFilter(InvoicedQuantityFilter, '>%1', 0);
         ItemMovement.Open();
         while ItemMovement.Read() do

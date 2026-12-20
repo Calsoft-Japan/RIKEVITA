@@ -176,17 +176,19 @@ page 50514 "RV COA Card Subform"
                     ApplicationArea = All;
                     MultiLine = true;
                 }
-
+                field("Product Standard"; Rec."Product Standard")
+                {
+                    ApplicationArea = All;
+                }
                 field("Item Description"; Rec."Item Description")
                 {
                     ApplicationArea = All;
                 }
-                field("Item Reference Description"; Rec."Item Reference Description")
+                field("Customer Specification"; Rec."Customer Specification")
                 {
                     ApplicationArea = All;
-                    Editable = SubCOACardEditable;
                 }
-                field("Customer Item Reference"; Rec."Customer Item Reference")
+                field("COA Specification"; Rec."COA Specification")
                 {
                     ApplicationArea = All;
                 }
