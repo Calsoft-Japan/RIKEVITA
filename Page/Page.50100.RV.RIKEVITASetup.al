@@ -148,6 +148,12 @@ page 50100 "RIKEVITA Setup"///
                     ApplicationArea = All;
                     caption = 'FP Inter-Use Location';
                 }
+
+                field("Auto Batch Nos"; Rec."Auto Batch Nos.")
+                {
+                    Description = 'CR005-163';
+                    ApplicationArea = All;
+                }
             }
             group(BankInformation)
             {

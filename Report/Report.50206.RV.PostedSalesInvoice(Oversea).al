@@ -148,7 +148,7 @@ report 50206 "RV PostedSalesInvoice(Oversea)"
                     var
                         RecItem: Record Item;
                         RecSalesShipmentHeader: Record "Sales Shipment Header";
-                        ItemReference: Record "Item Reference";
+                        ItemDescriptionMapping: Record "Item Description Mapping";
                         RecSalesShipmentLine: Record "Sales Shipment Line";
                         RecPostedWhseShipmentLine: Record "Posted Whse. Shipment Line";
                         RecWarehousePackingInfo: Record "RV Warehouse Packing Info.";
@@ -189,26 +189,24 @@ report 50206 "RV PostedSalesInvoice(Oversea)"
                         Description2 := SalesInvoiceLine."Description 2";
 
                         if ItemDescriptionOption = 0 then begin
-                            ItemReference.Reset();
-                            ItemReference.SetRange("Item No.", "No.");
-                            ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                            ItemReference.SetFilter("Reference Type No.", '');
-                            if ItemReference.FindFirst() then begin
-                                Description := ItemReference.Description;
-                                Description2 := ItemReference."Description 2";
+                            ItemDescriptionMapping.Reset();
+                            ItemDescriptionMapping.SetRange("Item No.", "No.");
+                            ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
+                            if ItemDescriptionMapping.FindFirst() then begin
+                                Description := ItemDescriptionMapping."Item Description";
+                                Description2 := ItemDescriptionMapping."Item Description 2";
                             end else begin
-                                Error(StrSubstNo(ErrorMessage, "No.", ''));
+                                Error(StrSubstNo(ErrorMessage, "No.", 'Product Standard'));
                             end;
                         end else if ItemDescriptionOption = 2 then begin
-                            ItemReference.Reset();
-                            ItemReference.SetRange("Item No.", "No.");
-                            ItemReference.SetRange("Reference Type", ItemReference."Reference Type"::Customer);
-                            ItemReference.SetRange("Reference Type No.", "Sell-to Customer No.");
-                            if ItemReference.FindFirst() then begin
-                                Description := ItemReference.Description;
-                                Description2 := ItemReference."Description 2";
+                            ItemDescriptionMapping.Reset();
+                            ItemDescriptionMapping.SetRange("Item No.", "No.");
+                            ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
+                            if ItemDescriptionMapping.FindFirst() then begin
+                                Description := ItemDescriptionMapping."Item Description";
+                                Description2 := ItemDescriptionMapping."Item Description 2";
                             end else begin
-                                Error(StrSubstNo(ErrorMessage, "No.", "Sell-to Customer No."));
+                                Error(StrSubstNo(ErrorMessage, "No.", 'Customer Specification'));
                             end;
                         end;
 
@@ -398,7 +396,7 @@ report 50206 "RV PostedSalesInvoice(Oversea)"
                     {
                         Caption = 'Item Description';
                         ApplicationArea = All;
-                        OptionCaption = 'Product standard,Item Description,Customer Specification';
+                        OptionCaption = 'Product Standard,Item Description,Customer Specification';
                     }
                 }
             }
@@ -438,7 +436,7 @@ report 50206 "RV PostedSalesInvoice(Oversea)"
         CustomerChargeType: Enum "RV Charge Type";
         IfShowFOBPrice: Boolean;
         ItemDescriptionOption: Option;
-        ErrorMessage: Label 'Please add Description and Description 2 in Item Reference for Item: %1 with Reference Type: Customer, Reference Type No.: %2.';
+        ErrorMessage: Label 'Please add Item Description and Item Description 2 in Item Description Mapping for Item No.: %1 with Category: %2.';
 
     trigger OnPreReport()
     begin

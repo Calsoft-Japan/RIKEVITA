@@ -698,6 +698,13 @@ page 50414 "RV.Stock Balance Lines Temp"
         Error('Dimension %1 is not configured as a global dimension.', DimensionCode);
     end;
 
+
+    procedure SetTempSelectionFilter(var TempLine: Record "RV.Available Invy. Line" temporary)
+    begin
+        TempLine.Copy(Rec, true);              // ShareTable = true，share the memory table in part page
+        CurrPage.SetSelectionFilter(TempLine); // got the selection filter from part page, and set it to the temp table
+    end;
+
     var
         GlobalRIKEVITASetup: Record "RV RIKEVITA Setup";
         GlobalGLSetup: Record "General Ledger Setup";
