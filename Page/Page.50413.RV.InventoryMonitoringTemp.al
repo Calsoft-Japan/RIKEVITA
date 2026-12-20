@@ -102,6 +102,60 @@ page 50413 "RV Inventory Monitoring Temp"
                     CurrPage.Update(false);
                 end;
             }
+
+            action("InvAdj")
+            {
+                Caption = 'Inventory Adjustment';
+                ApplicationArea = All;
+                Image = InventoryJournal;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedOnly = false;
+                trigger OnAction()
+                var
+                    SelectedLine: Record "RV.Available Invy. Line" Temporary;
+                    RVSetup: Record "RV RIKEVITA Setup";
+                    RVBatchTemplates: Page "RV Batch Templates";
+                begin
+                    RVSetup.Get();
+                    if not RVSetup."Auto Batch Nos." then
+                        Error('Please enable Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
+
+                    CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
+                    if SelectedLine.FindSet() then begin
+                        RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Item);
+                        RVBatchTemplates.RunModal();
+                    end else
+                        Error('Please select at least one line to adjust.');
+                end;
+            }
+
+            action("InvReclass")
+            {
+                Caption = 'Inventory Reclass';
+                ApplicationArea = All;
+                Image = ChangeBatch;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedOnly = false;
+                trigger OnAction()
+                var
+                    SelectedLine: Record "RV.Available Invy. Line" Temporary;
+                    RVSetup: Record "RV RIKEVITA Setup";
+                    RVBatchTemplates: Page "RV Batch Templates";
+                begin
+                    RVSetup.Get();
+                    if not RVSetup."Auto Batch Nos." then
+                        Error('Please enable Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
+
+                    CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
+                    if SelectedLine.FindSet() then begin
+                        RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Transfer);
+                        RVBatchTemplates.RunModal();
+                    end else
+                        Error('Please select at least one line to adjust.');
+                end;
+            }
         }
     }
     var
@@ -110,4 +164,6 @@ page 50413 "RV Inventory Monitoring Temp"
         LocationFilter: Text;
         ShortcutDimension1Code: Text;
         ShortcutDimension2Code: Text;
+
+
 }
