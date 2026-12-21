@@ -261,7 +261,9 @@ pageextension 50208 "RV WarehouseShipmentExt" extends "Warehouse Shipment"
             end else begin
                 Error(StrSubstNo('The Supp. Unit of Measure Code in Item(%1) cannot be empty.'), TempItemNo);
             end;
-            CItemUnitofMeasure.Get(TempItemNo, RikevitaSetup."KG Unit Code");
+            if not CItemUnitofMeasure.Get(TempItemNo, RikevitaSetup."KG Unit Code") then begin
+                CItemUnitofMeasure.Get(TempItemNo, RecItem."RV_Supp. Unit of Measure Code");
+            end;
 
             //FDD005
             SOHeader.Reset();

@@ -264,6 +264,7 @@ report 50201 "RV Pre Packing List Report"
                             repeat
                                 TempWarehousePackingInfo.Reset();
                                 TempWarehousePackingInfo.SetRange("Container No", RecWarehousePackingInfo."Container No");
+                                TempWarehousePackingInfo.SetRange("Item No.", RecWarehousePackingInfo."Item No.");
                                 TempWarehousePackingInfo.SetRange("Lot No.", RecWarehousePackingInfo."Lot No.");
                                 if TempWarehousePackingInfo.FindFirst() then begin
                                     TempWarehousePackingInfo.Quantity := TempWarehousePackingInfo.Quantity + RecWarehousePackingInfo.Quantity;
@@ -290,21 +291,21 @@ report 50201 "RV Pre Packing List Report"
                                 ItemDescription := RecItem.Description;
                                 if ItemDescriptionOption = 0 then begin
                                     ItemDescriptionMapping.Reset();
-                                    ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                                    ItemDescriptionMapping.SetRange("Item No.", TempWarehousePackingInfo."Item No.");
                                     ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Product Standard");
                                     if ItemDescriptionMapping.FindFirst() then begin
                                         ItemDescription := ItemDescriptionMapping."Item Description";
                                     end else begin
-                                        Error(StrSubstNo(ErrorMessage, "Item No.", 'Product Standard'));
+                                        Error(StrSubstNo(ErrorMessage, TempWarehousePackingInfo."Item No.", 'Product Standard'));
                                     end;
                                 end else if ItemDescriptionOption = 2 then begin
                                     ItemDescriptionMapping.Reset();
-                                    ItemDescriptionMapping.SetRange("Item No.", "Item No.");
+                                    ItemDescriptionMapping.SetRange("Item No.", TempWarehousePackingInfo."Item No.");
                                     ItemDescriptionMapping.SetRange(Category, ItemDescriptionMapping.Category::"Customer Specification");
                                     if ItemDescriptionMapping.FindFirst() then begin
                                         ItemDescription := ItemDescriptionMapping."Item Description";
                                     end else begin
-                                        Error(StrSubstNo(ErrorMessage, "Item No.", 'Customer Specification'));
+                                        Error(StrSubstNo(ErrorMessage, TempWarehousePackingInfo."Item No.", 'Customer Specification'));
                                     end;
                                 end;
 
