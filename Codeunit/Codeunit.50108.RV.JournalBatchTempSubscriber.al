@@ -1,6 +1,6 @@
 codeunit 50108 "RV JournalBatchTemp Subscriber"
 {
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Item Jnl.-Post Batch", OnAfterCode, '', false, false)]
+    /* [EventSubscriber(ObjectType::Codeunit, Codeunit::"Item Jnl.-Post Batch", OnAfterCode, '', false, false)]
     local procedure "Item Jnl.-Post Batch_OnAfterCode"(var ItemJournalLine: Record "Item Journal Line"; ItemJournalBatch: Record "Item Journal Batch"; ItemRegNo: Integer; WhseRegNo: Integer)
     var
         ItemJnl: Record "Item Journal Line";
@@ -13,6 +13,6 @@ codeunit 50108 "RV JournalBatchTemp Subscriber"
         ItemJnl.SetRange("Journal Batch Name", ItemJournalLine."Journal Batch Name");
         if not ItemJnl.FindSet() then
             ItemJournalBatch.Delete(True);
-    end;
+    end; */
 
 }

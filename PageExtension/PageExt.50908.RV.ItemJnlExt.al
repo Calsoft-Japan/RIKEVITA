@@ -28,4 +28,47 @@ pageextension 50908 "RV_ItemJnl Ext" extends "Item Journal"
             }
         }
     }
+
+    actions
+    {
+        modify("Post")
+        {
+            trigger OnAfterAction()
+            begin
+                DelAutoBatch();
+            end;
+        }
+
+        modify("Post and &Print")
+        {
+            trigger OnAfterAction()
+            begin
+                DelAutoBatch();
+            end;
+        }
+    }
+
+
+    local procedure DelAutoBatch()
+    var
+        ItemJournalBatch: Record "Item Journal Batch";
+        ItemJnl: Record "Item Journal Line";
+    begin
+        ItemJournalBatch.Reset();
+        ItemJournalBatch.SetRange("Journal Template Name", Rec."Journal Template Name");
+        ItemJournalBatch.SetRange(Name, Rec."Journal Batch Name");
+        if ItemJournalBatch.FindSet() then begin
+            if not ItemJournalBatch."Created Automatically" then
+                exit;
+
+            ItemJnl.Reset();
+            ItemJnl.SetRange("Journal Template Name", Rec."Journal Template Name");
+            ItemJnl.SetRange("Journal Batch Name", Rec."Journal Batch Name");
+            if not ItemJnl.FindSet() then
+                ItemJournalBatch.Delete(True);
+
+            CurrPage.Close();
+        end;
+    end;
+
 }

@@ -73,8 +73,7 @@ page 50111 "RV Batch Templates"
 
     trigger OnOpenPage()
     begin
-
-        Rec.SetRange(SystemCreatedBy, UserSecurityId());
+        //Rec.SetRange(SystemCreatedBy, UserSecurityId());
 
         if NeedFilter then
             Rec.SetRange("Journal Type", JnlType);
@@ -108,6 +107,7 @@ page 50111 "RV Batch Templates"
         NoSeriesLine: Record "No. Series Line";
         NoSeries: Codeunit "No. Series";
         SourceCodeSetup: Record "Source Code Setup";
+        ReservationManagement: Codeunit "Reservation Management";
         BatchName: Code[10];
         LineNo: Integer;
         DimensionSetID: Integer;
@@ -125,7 +125,7 @@ page 50111 "RV Batch Templates"
             Error('Item Journal Template for Type [%1] was not found.', Format(JnlType));
 
         EnsureMonthlyLine(Rec."No. Series");
-        BatchName := NoSeries.PeekNextNo(Rec."No. Series", WorkDate());
+        BatchName := NoSeries.GetNextNo(Rec."No. Series", WorkDate());//GetNextNo will update Last Used No. in No. Series Line table, PeekNextNo will keep it.
         if BatchName = '' then
             Error('No. Series [%1] has no available numbers for the current month.', Rec."No. Series");
 
@@ -144,14 +144,24 @@ page 50111 "RV Batch Templates"
             ItemJournalBatch.Insert(true);
         end;
 
-        ItemJournalLine.Reset();
+        /* ItemJournalLine.Reset();
         ItemJournalLine.SetRange("Journal Template Name", ItemJournalTemplate.Name);
         ItemJournalLine.SetRange("Journal Batch Name", BatchName);
         ItemJournalLine.SetRange(SystemCreatedBy, UserSecurityId());
         if ItemJournalLine.FindSet() then
             repeat
-                ItemJournalLine.Delete();
-            until ItemJournalLine.Next() = 0;
+                if ItemJournalLine.ReservEntryExist() then begin
+                    //ItemJnlLineReserve.DeleteLine(ItemJournalLine);
+                    ReservationManagement.SetReservSource(ItemJournalLine);
+                    ReservationManagement.SetItemTrackingHandling(1);
+                    // Allow Deletion
+                    ReservationManagement.DeleteReservEntries(true, 0);
+                    ItemJournalLine.CalcFields("Reserved Qty. (Base)");
+
+                end;
+
+                ItemJournalLine.Delete(true);
+            until ItemJournalLine.Next() = 0; */
 
         Repeat
             LineNo += 10000;
@@ -187,16 +197,18 @@ page 50111 "RV Batch Templates"
             ItemJournalLine.Validate("Item No.", SelectedLine."Item No.");
             ItemJournalLine.Validate("Location Code", SelectedLine.Location);
             ItemJournalLine.Validate("Bin Code", SelectedLine."Bin Code");
-            //ItemJournalLine.Validate("New Location Code", SelectedLine.Location);
-            //ItemJournalLine.Validate("New Bin Code", SelectedLine."Bin Code");
             ItemJournalLine.Validate("Unit of Measure Code", SelectedLine."Base Unit of Measure");
             ItemJournalLine.Validate(Quantity, SelectedLine."Supp. Unit Qty.");
             ItemJournalLine.Validate("Reason Code", Rec."Reason Code");
 
-            // Original and new Lot No.
+            // Original Lot No.
             ItemJournalLine."Lot No." := SelectedLine."Lot No.";
-            ItemJournalLine."New Lot No." := SelectedLine."Lot No.";
 
+            if JnlType = JnlType::Transfer then begin
+                ItemJournalLine.Validate("New Location Code", SelectedLine.Location);
+                ItemJournalLine.Validate("New Bin Code", SelectedLine."Bin Code");
+                ItemJournalLine."New Lot No." := SelectedLine."Lot No.";
+            end;
 
             ItemJournalLine."Dimension Set ID" := DimensionSetID;
             ItemJournalLine."Shortcut Dimension 1 Code" := GlobalDim1Code;
