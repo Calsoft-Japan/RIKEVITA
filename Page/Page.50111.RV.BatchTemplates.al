@@ -208,6 +208,7 @@ page 50111 "RV Batch Templates"
             ItemJnlLineReserve.CreateItemTracking(ItemJournalLine);
         until SelectedLine.Next() = 0;
 
+        SelectedLine.DeleteAll();
 
         ItemJournalLine.FilterGroup(2);
         ItemJournalLine.SetRange("Journal Template Name", ItemJournalTemplate.Name);
