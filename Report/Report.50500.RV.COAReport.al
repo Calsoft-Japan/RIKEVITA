@@ -256,7 +256,7 @@ report 50500 "RV_COA Report"
                                 resultText := ExternalQCResults."COA Value";
                                 COAlotNo := ExternalQCResults."COA Lot No.";
                                 COAContainerNo := ExternalQCResults."COA Container No.";
-                                SpecLineNoText := Format(Number) + '.';
+                                SpecLineNoText := Format(ExternalQCResults."No.") + '.';
                             end;
                         }
 

@@ -116,6 +116,11 @@ table 50511 "RV QA External QC Results"
         field(103; "QC Specification Name"; Code[20])
         {
             Caption = 'QC Specification Name';
+            TableRelation = "RV QC Specification";
+        }
+        field(104; "No."; Integer)
+        {
+            Caption = 'No.';
         }
     }
     keys

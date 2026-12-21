@@ -124,6 +124,8 @@ page 50620 "RV Item Inventory Batch"
                     LoadReasonQuantities(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code", ReasonType::"Waste Scrap");
                     LoadReasonQuantities(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code", ReasonType::"Transfer Site");
                     LoadReasonQuantities(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code", ReasonType::Variance);
+                    LoadReasonQuantities(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code", ReasonType::Blank);
+                    LoadClosingBalances(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code");
                     ItemInventoryDetail.SetRange("Item Inventory Batch Name", Rec.Name);
                     ItemInventoryDetail.DeleteAll();
                     TempActivity.Reset();
@@ -169,6 +171,9 @@ page 50620 "RV Item Inventory Batch"
                             ItemInventoryDetail."Consumption Quantity" := TempActivity."Consumption Quantity";
                             ItemInventoryDetail."Consumption Amount" :=
                                 Round(TempActivity."Consumption Quantity" * StandardCost, GeneralLedgerSetup."Amount Rounding Precision");
+                            ItemInventoryDetail."Recycle Quantity" := TempActivity."Recycle Quantity";
+                            ItemInventoryDetail."Recycle Amount" :=
+                                Round(TempActivity."Recycle Quantity" * StandardCost, GeneralLedgerSetup."Amount Rounding Precision");
                             ItemInventoryDetail."Waste/Scrap Quantity" := TempActivity."Waste/Scrap Quantity";
                             ItemInventoryDetail."Waste/Scrap Amount" :=
                                 Round(TempActivity."Waste/Scrap Quantity" * StandardCost, GeneralLedgerSetup."Amount Rounding Precision");
@@ -178,18 +183,9 @@ page 50620 "RV Item Inventory Batch"
                             ItemInventoryDetail."Variance Quantity" := TempActivity."Variance Quantity";
                             ItemInventoryDetail."Variance Amount" :=
                                 Round(TempActivity."Variance Quantity" * StandardCost, GeneralLedgerSetup."Amount Rounding Precision");
-                            ItemInventoryDetail."Closing Balance Quantity" :=
-                                ItemInventoryDetail."Opening Balance Quantity" + ItemInventoryDetail."Output Quantity" +
-                                ItemInventoryDetail."Purchase Quantity" + ItemInventoryDetail."Transfer Quantity" -
-                                ItemInventoryDetail."Sales Quantity" - ItemInventoryDetail."Return Quantity" -
-                                ItemInventoryDetail."Sample/Dispose Quantity" - ItemInventoryDetail."Consumption Quantity" -
-                                ItemInventoryDetail."Waste/Scrap Quantity" - ItemInventoryDetail."Variance Quantity";
+                            ItemInventoryDetail."Closing Balance Quantity" := TempActivity."Closing Balance Quantity";
                             ItemInventoryDetail."Closing Balance Amount" :=
-                                ItemInventoryDetail."Opening Balance Amount" + ItemInventoryDetail."Output Amount" +
-                                ItemInventoryDetail."Purchase Amount" + ItemInventoryDetail."Transfer Amount" -
-                                ItemInventoryDetail."Sales Amount" - ItemInventoryDetail."Return Amount" -
-                                ItemInventoryDetail."Sample/Dispose Amount" - ItemInventoryDetail."Consumption Amount" -
-                                ItemInventoryDetail."Waste/Scrap Amount" - ItemInventoryDetail."Variance Amount";
+                                Round(ItemInventoryDetail."Closing Balance Quantity" * StandardCost, GeneralLedgerSetup."Amount Rounding Precision");
                             ItemInventoryDetail.Insert();
                         until TempActivity.Next() = 0;
                     CurrPage.Update(false);
@@ -259,6 +255,24 @@ page 50620 "RV Item Inventory Batch"
         ItemOpeningBalance.Close();
     end;
 
+    local procedure LoadClosingBalances(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20])
+    var
+        ItemClosingBalance: Query "RV Item Opening Balance";
+        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal,Recycle,ClosingBalance;
+    begin
+        ItemClosingBalance.SetRange(PostingDate, 0D, Rec."Ending Date");
+        ItemClosingBalance.SetRange(DimensionCode, DimensionCode);
+        SetItemQueryFilters(ItemClosingBalance);
+        if Rec."Shortcut Dimension 1 Code" <> '' then
+            ItemClosingBalance.SetFilter(Site, Rec."Shortcut Dimension 1 Code");
+        ItemClosingBalance.Open();
+        while ItemClosingBalance.Read() do
+            AddActivityQuantity(
+                TempActivity, TempEntryNo, ItemClosingBalance.ItemNo, ItemClosingBalance.Site,
+                Activity::ClosingBalance, ItemClosingBalance.ItemLedgerEntryQuantity);
+        ItemClosingBalance.Close();
+    end;
+
     local procedure LoadOutputQuantities(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20])
     var
         ValueEntry: Record "Value Entry";
@@ -284,8 +298,9 @@ page 50620 "RV Item Inventory Batch"
     begin
         SetPeriodFilters(ItemMovement, DimensionCode);
         ItemMovement.SetRange(ItemLedgerEntryType, ValueEntry."Item Ledger Entry Type"::Purchase);
-
-        ItemMovement.SetFilter(InvoicedQuantityFilter, '>%1', 0);
+        ItemMovement.SetFilter(DocumentTypeFilter, '%1|%2',
+            ValueEntry."Document Type"::"Purchase Receipt", ValueEntry."Document Type"::"Purchase Invoice");
+        // ItemMovement.SetFilter(InvoicedQuantityFilter, '>%1', 0);
         ItemMovement.Open();
         while ItemMovement.Read() do
             AddActivityQuantity(
@@ -302,12 +317,14 @@ page 50620 "RV Item Inventory Batch"
     begin
         SetPeriodFilters(ItemMovement, DimensionCode);
         ItemMovement.SetRange(ItemLedgerEntryType, ValueEntry."Item Ledger Entry Type"::Sale);
-        ItemMovement.SetFilter(InvoicedQuantityFilter, '<%1', 0);
+        ItemMovement.SetFilter(DocumentTypeFilter, '%1|%2',
+            ValueEntry."Document Type"::"Sales Shipment", ValueEntry."Document Type"::"Sales Invoice");
+        // ItemMovement.SetFilter(InvoicedQuantityFilter, '<%1', 0);
         ItemMovement.Open();
         while ItemMovement.Read() do
             AddActivityQuantity(
                 TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                Activity::Sales, -ItemMovement.ItemLedgerEntryQuantity);
+                Activity::Sales, ItemMovement.ItemLedgerEntryQuantity);
         ItemMovement.Close();
     end;
 
@@ -318,11 +335,17 @@ page 50620 "RV Item Inventory Batch"
     begin
         SetPeriodFilters(ItemMovement, DimensionCode);
         ItemMovement.SetRange(ItemLedgerEntryType, ValueEntry."Item Ledger Entry Type"::Sale);
-        ItemMovement.SetFilter(InvoicedQuantityFilter, '>%1', 0);
+        ItemMovement.SetFilter(DocumentTypeFilter, '%1|%2',
+            ValueEntry."Document Type"::"Sales Return Receipt",
+            ValueEntry."Document Type"::"Sales Credit Memo");
+        // ItemMovement.SetFilter(InvoicedQuantityFilter, '>%1', 0);
         AccumulateReturns(TempActivity, TempEntryNo, ItemMovement, "Item Ledger Entry Type"::Sale);
 
         ItemMovement.SetRange(ItemLedgerEntryType, ValueEntry."Item Ledger Entry Type"::Purchase);
-        ItemMovement.SetFilter(InvoicedQuantityFilter, '<%1', 0);
+        ItemMovement.SetFilter(DocumentTypeFilter, '%1|%2',
+            ValueEntry."Document Type"::"Purchase Return Shipment",
+            ValueEntry."Document Type"::"Purchase Credit Memo");
+        // ItemMovement.SetFilter(InvoicedQuantityFilter, '<%1', 0);
         AccumulateReturns(TempActivity, TempEntryNo, ItemMovement, "Item Ledger Entry Type"::Purchase);
     end;
 
@@ -335,7 +358,7 @@ page 50620 "RV Item Inventory Batch"
         while ItemMovement.Read() do begin
             ReturnQuantity := ItemMovement.ItemLedgerEntryQuantity;
             if EntryType = EntryType::Purchase then
-                ReturnQuantity := -ReturnQuantity;
+                ReturnQuantity := ReturnQuantity;
             AddActivityQuantity(
                 TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
                 Activity::Return, ReturnQuantity);
@@ -381,10 +404,10 @@ page 50620 "RV Item Inventory Batch"
         ReasonCode: Record "Reason Code";
         ValueEntry: Record "Value Entry";
         ItemMovement: Query "RV Item Opening Balance";
-        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance;
+        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal;
     begin
-        if not (ReasonType in [ReasonType::"Sample Dispose", ReasonType::"Waste Scrap", ReasonType::"Transfer Site", ReasonType::Variance]) then
-            Error(UnsupportedReasonTypeErr, ReasonType);
+        // if not (ReasonType in [ReasonType::"Sample Dispose", ReasonType::"Waste Scrap", ReasonType::"Transfer Site", ReasonType::Variance]) then
+        //     Error(UnsupportedReasonTypeErr, ReasonType);
         ReasonCode.SetRange("RV_Reason Code Type", ReasonType);
         if not ReasonCode.FindSet() then
             Error(MissingReasonErr, ReasonType);
@@ -409,10 +432,12 @@ page 50620 "RV Item Inventory Batch"
                         Activity := Activity::Transfer;
                     ReasonType::Variance:
                         Activity := Activity::Variance;
+                    ReasonType::Blank:
+                        Activity := Activity::Normal;
                 end;
                 AddActivityQuantity(
                     TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                    Activity, -ItemMovement.InvoicedQuantity);
+                    Activity, ItemMovement.InvoicedQuantity);
             end;
             ItemMovement.Close();
         until ReasonCode.Next() = 0;
@@ -422,7 +447,7 @@ page 50620 "RV Item Inventory Batch"
     var
         ValueEntry: Record "Value Entry";
         ItemMovement: Query "RV Item Opening Balance";
-        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance;
+        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal,Recycle;
     begin
         SetPeriodFilters(ItemMovement, DimensionCode);
         ItemMovement.SetFilter(ItemLedgerEntryType, '%1|%2',
@@ -430,15 +455,22 @@ page 50620 "RV Item Inventory Batch"
         ItemMovement.SetFilter(InvoicedQuantityFilter, '<>%1', 0);
         ItemMovement.Open();
         while ItemMovement.Read() do
-            AddActivityQuantity(
-                TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                Activity::Consumption, -ItemMovement.ItemLedgerEntryQuantity);
+            if ItemMovement.ItemNo = ItemMovement.SourceNo then
+                AddActivityQuantity(
+                    TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
+                    Activity::Recycle, ItemMovement.ItemLedgerEntryQuantity)
+            else
+                AddActivityQuantity(
+                    TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
+                    Activity::Consumption, ItemMovement.ItemLedgerEntryQuantity);
         ItemMovement.Close();
     end;
 
-    local procedure AddActivityQuantity(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; ItemNo: Code[20]; SiteCode: Code[20]; Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance; Quantity: Decimal)
+    local procedure AddActivityQuantity(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; ItemNo: Code[20]; SiteCode: Code[20]; Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal,Recycle,ClosingBalance; Quantity: Decimal)
     var
         IsNew: Boolean;
+        Item: Record Item;
+        RVSetup: record "RV RIKEVITA Setup";
     begin
         TempActivity.SetRange("Item No.", ItemNo);
         TempActivity.SetRange("Starting Date", 0D);
@@ -468,12 +500,28 @@ page 50620 "RV Item Inventory Batch"
                 TempActivity."Sample/Dispose Quantity" += Quantity;
             Activity::Consumption:
                 TempActivity."Consumption Quantity" += Quantity;
+            Activity::Recycle:
+                TempActivity."Recycle Quantity" += Quantity;
+            Activity::ClosingBalance:
+                TempActivity."Closing Balance Quantity" += Quantity;
             Activity::WasteScrap:
                 TempActivity."Waste/Scrap Quantity" += Quantity;
             Activity::Transfer:
                 TempActivity."Transfer Quantity" += Quantity;
             Activity::Variance:
                 TempActivity."Variance Quantity" += Quantity;
+            Activity::Normal:
+                begin
+                    RVSetup.Get();
+                    Item.Get(ItemNo);
+                    case Item."Inventory Posting Group" OF
+                        RVSetup."FP Inventory Posting Group",
+                        RVSetup."WIP Inventory Posting Group":
+                            TempActivity."Output Quantity" += Quantity;
+                        else
+                            TempActivity."Purchase Quantity" += Quantity;
+                    end;
+                end;
         end;
 
         if IsNew then

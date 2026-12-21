@@ -862,6 +862,7 @@ table 50505 "RV QC Header"
                 QCLine."QC Type" := "QC Type";
                 QCLine."QC No." := "QC No.";
                 QCLine."Line No." := LineNo;
+                QCLine."No." := QCSpecificationLine."No.";
                 QCLine."QC Specification Name" := QCSpecificationLine."QC Specification Name";
                 QCLine."QC Parameter Name" := QCSpecificationLine."QC Parameter Name";
                 QCLine.Type := QCSpecificationLine.Type;

@@ -18,6 +18,11 @@ page 50510 "RV IQC Subform"
         {
             repeater(Line)
             {
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("QC No."; Rec."QC No.")
                 {
                     ApplicationArea = All;

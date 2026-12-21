@@ -48,6 +48,11 @@ page 50544 "RV FQC Line List"
                 {
                     ApplicationArea = All;
                 }*/
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("QC No."; Rec."QC No.")
                 {
                     ApplicationArea = All;

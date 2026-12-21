@@ -89,6 +89,10 @@ table 50506 "RV QC Line"
         {
             Caption = 'Maximum Value';
         }
+        field(9; "No."; Integer)
+        {
+            Caption = 'No.';
+        }
         field(10; "Value Table Type"; Enum "RV Value Table Type")
         {
             Caption = 'Value Table Type';

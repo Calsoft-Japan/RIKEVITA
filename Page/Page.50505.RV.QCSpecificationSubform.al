@@ -15,6 +15,10 @@ page 50505 "RV QC Specification Subform"
         {
             repeater(Line)
             {
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                }
                 field("QC Specification Name"; Rec."QC Specification Name")
                 {
                     ApplicationArea = All;

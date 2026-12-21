@@ -83,7 +83,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Sales Quantity"; Rec."Sales Quantity")
                 {
-                    ToolTip = 'Specifies the invoiced quantity of sales posted during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net quantity from sales shipments and sales invoices posted during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Sales Amount"; Rec."Sales Amount")
                 {
@@ -109,7 +109,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Sample/Dispose Quantity"; Rec."Sample/Dispose Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of positive and negative adjustments with a Sample Dispose reason code during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net invoiced quantity of adjustments with a Sample Dispose reason code during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Sample/Dispose Amount"; Rec."Sample/Dispose Amount")
                 {
@@ -117,15 +117,23 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Consumption Quantity"; Rec."Consumption Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of production and assembly consumption during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net production and assembly consumption quantity, excluding recycle, during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Consumption Amount"; Rec."Consumption Amount")
                 {
                     ToolTip = 'Specifies the consumption quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
                 }
+                field("Recycle Quantity"; Rec."Recycle Quantity")
+                {
+                    ToolTip = 'Specifies the consumption quantity where the item number matches the source number during the batch period for the item and site.';
+                }
+                field("Recycle Amount"; Rec."Recycle Amount")
+                {
+                    ToolTip = 'Specifies the recycle quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                }
                 field("Waste/Scrap Quantity"; Rec."Waste/Scrap Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of positive and negative adjustments with a Waste Scrap reason code during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net invoiced quantity of adjustments with a Waste Scrap reason code during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Waste/Scrap Amount"; Rec."Waste/Scrap Amount")
                 {
@@ -133,7 +141,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Transfer Quantity"; Rec."Transfer Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of transfers with a Transfer Site reason code during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net invoiced quantity of transfers with a Transfer Site reason code during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Transfer Amount"; Rec."Transfer Amount")
                 {
@@ -141,7 +149,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Variance Quantity"; Rec."Variance Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of positive and negative adjustments with a Variance reason code during the batch period for the item and site. Outbound quantity is positive.';
+                    ToolTip = 'Specifies the net invoiced quantity of adjustments with a Variance reason code during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Variance Amount"; Rec."Variance Amount")
                 {
@@ -149,11 +157,11 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Closing Balance Quantity"; Rec."Closing Balance Quantity")
                 {
-                    ToolTip = 'Specifies the opening quantity plus output, purchase and transfer quantities, less sales, return, sample and disposal, consumption, waste and scrap, and variance quantities.';
+                    ToolTip = 'Specifies the cumulative item ledger entry quantity from value entries posted through the ending date, inclusive, for the item and site.';
                 }
                 field("Closing Balance Amount"; Rec."Closing Balance Amount")
                 {
-                    ToolTip = 'Specifies the sum of opening balance, output, purchase and transfer amounts, less sales, return, sample/dispose, consumption, waste/scrap and variance amounts.';
+                    ToolTip = 'Specifies the closing balance quantity multiplied by the batch standard cost, rounded using the general ledger amount rounding precision.';
                 }
             }
         }

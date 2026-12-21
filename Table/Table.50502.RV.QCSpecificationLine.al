@@ -100,6 +100,10 @@ table 50502 "RV QC Specification Line"
                     ValidateNumeric("Maximum Value");
             end;
         }
+        field(9; "No."; Integer)
+        {
+            Caption = 'No.';
+        }
     }
     keys
     {

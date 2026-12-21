@@ -19,6 +19,11 @@ page 50522 "RV PQC Subform"
             repeater(Line)
             {
 
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("QC No."; Rec."QC No.")
                 {
                     ApplicationArea = All;

@@ -19,7 +19,11 @@ page 50515 "RV COA InterQCResult Subform"
         {
             repeater(Line)
             {
-
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("COA No."; Rec."COA No.")
                 {
                     ApplicationArea = All;

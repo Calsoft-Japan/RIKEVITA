@@ -17,6 +17,11 @@ page 50516 "RV COA ExterQCResult Subform"
         {
             repeater(Line)
             {
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
                 field("COA No."; Rec."COA No.")
                 {
                     ApplicationArea = All;

@@ -202,6 +202,16 @@ table 50618 "RV Item Inventory Detail"
             Caption = 'Sales Amount';
             AutoFormatType = 1;
         }
+        field(127; "Recycle Quantity"; Decimal)
+        {
+            Caption = 'Recycle Quantity';
+            DecimalPlaces = 0 : 5;
+        }
+        field(128; "Recycle Amount"; Decimal)
+        {
+            Caption = 'Recycle Amount';
+            AutoFormatType = 1;
+        }
     }
 
     keys

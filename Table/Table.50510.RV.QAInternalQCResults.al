@@ -72,6 +72,10 @@ table 50510 "RV QA Internal QC Results"
             Caption = 'QC Specification Name';
             TableRelation = "RV QC Specification";
         }
+        field(16; "No."; Integer)
+        {
+            Caption = 'No.';
+        }
     }
     keys
     {

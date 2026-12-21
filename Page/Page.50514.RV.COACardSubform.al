@@ -321,6 +321,7 @@ page 50514 "RV COA Card Subform"
                             QAInternalQCResults."COA No." := Rec."COA No.";
                             QAInternalQCResults."COA Lot No." := QAShipmentLotNo."Lot No.";
                             QAInternalQCResults."COA Container No." := QAShipmentLotNo."Container No.";
+                            QAInternalQCResults."No." := FQCLine."No.";
                             QAInternalQCResults."QC Specification Name" := FQCLine."QC Specification Name";
                             QAInternalQCResults."QC Internal Spec. Line No." := FQCLine."Line No.";
                             QAInternalQCResults."QC Parameter Name" := FQCLine."QC Parameter Name";
@@ -410,6 +411,7 @@ page 50514 "RV COA Card Subform"
                         QAExternalQCResults."COA Lot No." := QAShipmentLotNo."Lot No.";
                         QAExternalQCResults."COA Container No." := QAShipmentLotNo."Container No.";
                         QAExternalQCResults."QC External Spec. Line No." := ExternalSpecLineNo;
+                        QAExternalQCResults."No." := QCSpecificationLine."No.";
                         QAExternalQCResults.Validate("QC Parameter Name", QCSpecificationLine."QC Parameter Name");
                         QAExternalQCResults."QC Specification Name" := QCSpecificationLine."QC Specification Name";
                         If QCParameter.Get(QCSpecificationLine."QC Parameter Name") then
