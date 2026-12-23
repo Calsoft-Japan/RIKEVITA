@@ -123,6 +123,12 @@ page 50413 "RV Inventory Monitoring Temp"
 
                     CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
                     if SelectedLine.FindSet() then begin
+                        repeat
+                            if SelectedLine."Base Unit Invy. Qty." < 0 then
+                                Error('Negative quantity is not allowed. Please check the selected lines.');
+                        until SelectedLine.Next() = 0;
+                        SelectedLine.FindSet();
+
                         RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Item);
                         RVBatchTemplates.RunModal();
                     end else
@@ -150,6 +156,12 @@ page 50413 "RV Inventory Monitoring Temp"
 
                     CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
                     if SelectedLine.FindSet() then begin
+                        repeat
+                            if SelectedLine."Base Unit Invy. Qty." < 0 then
+                                Error('Negative quantity is not allowed. Please check the selected lines.');
+                        until SelectedLine.Next() = 0;
+                        SelectedLine.FindSet();
+
                         RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Transfer);
                         RVBatchTemplates.RunModal();
                     end else

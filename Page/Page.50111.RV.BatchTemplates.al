@@ -198,7 +198,7 @@ page 50111 "RV Batch Templates"
             ItemJournalLine.Validate("Location Code", SelectedLine.Location);
             ItemJournalLine.Validate("Bin Code", SelectedLine."Bin Code");
             ItemJournalLine.Validate("Unit of Measure Code", SelectedLine."Base Unit of Measure");
-            ItemJournalLine.Validate(Quantity, SelectedLine."Supp. Unit Qty.");
+            ItemJournalLine.Validate(Quantity, SelectedLine."Base Unit Invy. Qty.");//SelectedLine."Supp. Unit Qty.");
             ItemJournalLine.Validate("Reason Code", Rec."Reason Code");
 
             // Original Lot No.
