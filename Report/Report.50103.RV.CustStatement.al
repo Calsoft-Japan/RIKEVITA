@@ -135,6 +135,9 @@ report 50103 "RV Cust Statement"
                 column(StatementCaption; StatementCaptionLbl)
                 {
                 }
+                column(StatementCaption2; StrSubstNo(StatementCaptionLbl2, Format(Today)))
+                {
+                }
                 column(PhoneNo_CompanyInfoCaption; PhoneNo_CompanyInfoCaptionLbl)
                 {
                 }
@@ -1248,7 +1251,7 @@ report 50103 "RV Cust Statement"
         YourReference: Text;
         EntriesLbl: Label 'Entries %1', Comment = '%1 = Currency code';
         OverdueEntriesLbl: Label 'Overdue Entries %1', Comment = '%1=Currency code';
-        StatementLbl: Label 'STATEMENT OF ACCOUNTS';
+        StatementLbl: Label 'Statement';
         MulticurrencyAppLbl: Label 'Multicurrency Application';
         PaymentDiscountLbl: Label 'Payment Discount';
         RoundingLbl: Label 'Rounding';
@@ -1259,7 +1262,8 @@ report 50103 "RV Cust Statement"
         DuePostingDateLbl: Label 'Due Date,Posting Date';
         WriteoffsLbl: Label 'Application Writeoffs';
         PeriodSeparatorLbl: Label '-%1', Comment = 'Negating the period length: %1 is the period length';
-        StatementCaptionLbl: Label 'Statement';
+        StatementCaptionLbl: Label 'STATEMENT OF ACCOUNTS';
+        StatementCaptionLbl2: Label 'AS AT %1';
         PhoneNo_CompanyInfoCaptionLbl: Label 'Phone No.';
         VATRegNo_CompanyInfoCaptionLbl: Label 'VAT Registration No.';
         GiroNo_CompanyInfoCaptionLbl: Label 'Giro No.';
