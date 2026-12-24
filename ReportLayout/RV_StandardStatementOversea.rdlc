@@ -7,6 +7,7 @@
         <DataProvider>SQL</DataProvider>
         <ConnectString />
       </ConnectionProperties>
+      <rd:SecurityType>None</rd:SecurityType>
       <rd:DataSourceID>b94148f2-a346-43d2-9f01-9142603a0f2d</rd:DataSourceID>
     </DataSource>
   </DataSources>
@@ -1249,7 +1250,8 @@ Cstr(Fields!OriginalAmt_CustLedgEntry2Caption.Value) + Chr(177) +
 Cstr(Fields!RemainAmtCustLedgEntry2Caption.Value) + Chr(177) + 
 Cstr(Fields!CustBalanceCaption.Value) + Chr(177) + 
 Cstr(Fields!CompanyAddr5.Value) + Chr(177) + 
-Cstr(Fields!CompanyAddr6.Value)
+Cstr(Fields!CompanyAddr6.Value) + Chr(177) + 
+Cstr(Fields!StatementCaption2.Value)
 , 1)</Hidden>
                                             </Visibility>
                                             <Style>
@@ -1337,7 +1339,7 @@ Cstr(Fields!CompanyAddr6.Value)
                                                 <TablixBody>
                                                   <TablixColumns>
                                                     <TablixColumn>
-                                                      <Width>2.04cm</Width>
+                                                      <Width>1.70998cm</Width>
                                                     </TablixColumn>
                                                     <TablixColumn>
                                                       <Width>1.84949cm</Width>
@@ -1346,7 +1348,7 @@ Cstr(Fields!CompanyAddr6.Value)
                                                       <Width>1.9083cm</Width>
                                                     </TablixColumn>
                                                     <TablixColumn>
-                                                      <Width>2.09546cm</Width>
+                                                      <Width>2.42551cm</Width>
                                                     </TablixColumn>
                                                     <TablixColumn>
                                                       <Width>1.56435cm</Width>
@@ -3853,7 +3855,7 @@ Cstr(Fields!CompanyAddr6.Value)
                                                 </TablixRowHierarchy>
                                                 <DataSetName>DataSet_Result</DataSetName>
                                                 <Height>3.08829cm</Height>
-                                                <Width>18.51187cm</Width>
+                                                <Width>18.5119cm</Width>
                                                 <Style />
                                               </Tablix>
                                               <Tablix Name="table2">
@@ -4095,7 +4097,7 @@ Cstr(Fields!CompanyAddr6.Value)
                                                                 <Paragraph>
                                                                   <TextRuns>
                                                                     <TextRun>
-                                                                      <Value />
+                                                                      <Value>Amount</Value>
                                                                       <Style>
                                                                         <FontFamily>Segoe UI</FontFamily>
                                                                         <FontSize>8pt</FontSize>
@@ -4659,10 +4661,11 @@ Cstr(Fields!CompanyAddr6.Value)
                                                                 <Paragraph>
                                                                   <TextRuns>
                                                                     <TextRun>
-                                                                      <Value />
+                                                                      <Value>=Fields!OriginalAmt_CustLedgEntry2.Value-Fields!FreightAmt_CustLedgEntry2.Value</Value>
                                                                       <Style>
                                                                         <FontFamily>Segoe UI</FontFamily>
                                                                         <FontSize>8pt</FontSize>
+                                                                        <Format>#,0.00</Format>
                                                                       </Style>
                                                                     </TextRun>
                                                                   </TextRuns>
@@ -4673,6 +4676,9 @@ Cstr(Fields!CompanyAddr6.Value)
                                                               </Paragraphs>
                                                               <rd:DefaultName>Textbox27</rd:DefaultName>
                                                               <Style>
+                                                                <Border>
+                                                                  <Style>None</Style>
+                                                                </Border>
                                                                 <VerticalAlign>Middle</VerticalAlign>
                                                                 <PaddingLeft>5pt</PaddingLeft>
                                                                 <PaddingRight>5pt</PaddingRight>
@@ -7091,6 +7097,34 @@ Cstr(Fields!CompanyAddr6.Value)
                 <VerticalAlign>Middle</VerticalAlign>
               </Style>
             </Textbox>
+            <Textbox Name="LastStatmntNo_Cust12">
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>=Code.GetData(56,1)</Value>
+                      <Style>
+                        <FontFamily>Segoe UI</FontFamily>
+                        <FontSize>8pt</FontSize>
+                        <Format>d</Format>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Left</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <Top>24.84554pt</Top>
+              <Left>0cm</Left>
+              <Height>11pt</Height>
+              <Width>8.5059cm</Width>
+              <ZIndex>45</ZIndex>
+              <Style>
+                <VerticalAlign>Middle</VerticalAlign>
+              </Style>
+            </Textbox>
           </ReportItems>
           <Style />
         </PageHeader>
@@ -7365,6 +7399,9 @@ End Function
         </Field>
         <Field Name="StatementCaption">
           <DataField>StatementCaption</DataField>
+        </Field>
+        <Field Name="StatementCaption2">
+          <DataField>StatementCaption2</DataField>
         </Field>
         <Field Name="PhoneNo_CompanyInfoCaption">
           <DataField>PhoneNo_CompanyInfoCaption</DataField>
