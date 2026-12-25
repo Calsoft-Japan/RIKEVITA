@@ -318,6 +318,7 @@ report 50103 "RV Cust Statement"
 
                                 trigger OnAfterGetRecord()
                                 var
+                                    SalesInvLine: Record "Sales Invoice Line";
                                     RVSetup: Record "RV RIKEVITA Setup";
                                     ItemCard: Record Item;
                                 begin
@@ -338,10 +339,16 @@ report 50103 "RV Cust Statement"
                                     if (ItemCard.Type = "Item Type"::Inventory) then begin
                                         SInvLnFreiCharge := "RV_Freight Charge";
 
-                                        if ("RV_Charge Type" = "RV Charge Type"::FOB) then
-                                            SInvLineAmt := "Line Amount" + "RV_Other Charge"
-                                        else
-                                            SInvLineAmt := "Line Amount";
+                                        SalesInvLine.Reset();
+                                        SalesInvLine.SetRange("Sell-to Customer No.", "Sell-to Customer No.");
+                                        SalesInvLine.SetRange("Document No.", "Document No.");
+                                        SalesInvLine.SetRange("Order No.", "Order No.");
+                                        SalesInvLine.SetRange(Type, SalesInvLine.Type::Item);
+                                        SalesInvLine.CalcSums("Line Amount");
+                                        //if ("RV_Charge Type" = "RV Charge Type"::FOB) then
+                                        //SInvLineAmt := SalesInvLine."Line Amount" + "RV_Other Charge"
+                                        //else
+                                        SInvLineAmt := SalesInvLine."Line Amount";
                                     end
                                     else
                                         CurrReport.Skip();

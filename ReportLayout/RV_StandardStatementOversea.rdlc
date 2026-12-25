@@ -1638,7 +1638,7 @@ Cstr(Fields!StatementCaption2.Value)
                                                                 <Paragraph>
                                                                   <TextRuns>
                                                                     <TextRun>
-                                                                      <Value>Total</Value>
+                                                                      <Value>Total Amount</Value>
                                                                       <Style>
                                                                         <FontFamily>Segoe UI</FontFamily>
                                                                         <FontSize>8pt</FontSize>
@@ -4161,7 +4161,7 @@ Cstr(Fields!StatementCaption2.Value)
                                                                 <Paragraph>
                                                                   <TextRuns>
                                                                     <TextRun>
-                                                                      <Value>Original Amount</Value>
+                                                                      <Value>Total Amount</Value>
                                                                       <Style>
                                                                         <FontFamily>Segoe UI</FontFamily>
                                                                         <FontSize>8pt</FontSize>
