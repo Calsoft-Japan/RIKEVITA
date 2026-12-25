@@ -129,7 +129,10 @@ table 50511 "RV QA External QC Results"
         {
             Clustered = true;
         }
-        key(key2; "COA No.", "COA Container No.", "COA Lot No.")
+        key(key2; "COA No.", "COA Container No.", "COA Lot No.", "No.")
+        {
+        }
+        key(KeyNo; "No.")
         {
         }
     }

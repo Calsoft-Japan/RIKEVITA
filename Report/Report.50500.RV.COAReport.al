@@ -176,7 +176,7 @@ report 50500 "RV_COA Report"
                             }
                             trigger OnPreDataItem()
                             begin
-                                ExternalQCResults.SetCurrentKey("COA No.", "COA Container No.", "COA Lot No.");
+                                ExternalQCResults.SetCurrentKey("No.");
                                 ExternalQCResults.SetRange("COA No.", "RV QA Shipment Lot No."."COA No.");//COA Lot Line No.
                                 ExternalQCResults.SetRange("COA Lot No.", "RV QA Shipment Lot No."."Lot No.");//COA Lot No.
                                 SETRANGE(Number, 1, ExternalQCResults.COUNT);

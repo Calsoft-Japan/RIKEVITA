@@ -1,9 +1,10 @@
 page 50621 "RV Item Inventory Batch List"
 {
     ApplicationArea = All;
-    Caption = 'Inventory Valuation Batch';
+    Caption = 'FP Inventory Valuation';
     PageType = List;
     SourceTable = "RV Item Inventory Batch";
+    SourceTableView = where("Template Type" = const('FP'));
     // CardPageId = "RV Item Inventory Batch";
     UsageCategory = Lists;
 
@@ -82,4 +83,9 @@ page 50621 "RV Item Inventory Batch List"
             }
         }
     }
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    begin
+        Rec."Template Type" := 'FP';
+    end;
 }

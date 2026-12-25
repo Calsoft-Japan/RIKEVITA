@@ -1,7 +1,7 @@
 page 50620 "RV Item Inventory Batch"
 {
     ApplicationArea = All;
-    Caption = 'Inventory Valuation Batch';
+    Caption = 'FP Inventory Valuation';
     PageType = Card;
     SourceTable = "RV Item Inventory Batch";
     // UsageCategory = Tasks;
@@ -62,7 +62,7 @@ page 50620 "RV Item Inventory Batch"
             {
                 ApplicationArea = All;
                 Caption = 'Item Inventory Details';
-                SubPageLink = "Item Inventory Batch Name" = field(Name);
+                SubPageLink = "Item Inventory Batch Name" = field(Name), "Template Type" = field("Template Type");
                 UpdatePropagation = Both;
             }
         }
@@ -80,7 +80,7 @@ page 50620 "RV Item Inventory Batch"
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedOnly = false;
-                ToolTip = 'Replaces the current batch details with separate item and site rows having a nonzero opening balance, period output, purchase or sales quantity, or period return, sample and disposal, consumption, waste and scrap, transfer, or variance activity.';
+                ToolTip = 'Deletes the current batch details and recreates one row for each item and site combination that has a nonzero quantity in at least one column. Combinations whose quantities are all zero are not created.';
 
                 trigger OnAction()
                 var
@@ -110,7 +110,7 @@ page 50620 "RV Item Inventory Batch"
                     StandardCostPeriod.SetFilter("Effective End Date", '>=%1', Rec."Ending Date");
                     HasStandardCostPeriod := StandardCostPeriod.FindLast();
                     if not HasStandardCostPeriod then
-                        if not Confirm(NoStandardCostPeriodQst, false) then
+                        if not Confirm(NoStandardCostPeriodQst, false, Rec."Starting Date", Rec."Ending Date") then
                             exit;
 
                     TempActivity.SetCurrentKey("Item No.", "Starting Date", "Ending Date", Site);
@@ -127,7 +127,9 @@ page 50620 "RV Item Inventory Batch"
                     LoadReasonQuantities(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code", ReasonType::Blank);
                     LoadClosingBalances(TempActivity, TempEntryNo, GeneralLedgerSetup."Global Dimension 1 Code");
                     ItemInventoryDetail.SetRange("Item Inventory Batch Name", Rec.Name);
+                    ItemInventoryDetail.SetRange("Template Type", Rec."Template Type");
                     ItemInventoryDetail.DeleteAll();
+                    RemoveZeroQuantityRows(TempActivity);
                     TempActivity.Reset();
                     TempActivity.SetCurrentKey("Item No.", "Starting Date", "Ending Date", Site);
                     if TempActivity.FindSet() then
@@ -142,6 +144,7 @@ page 50620 "RV Item Inventory Batch"
                             ItemInventoryDetail.Init();
                             ItemInventoryDetail."Entry No." := 0;
                             ItemInventoryDetail."Item Inventory Batch Name" := Rec.Name;
+                            ItemInventoryDetail."Template Type" := Rec."Template Type";
                             ItemInventoryDetail."Starting Date" := Rec."Starting Date";
                             ItemInventoryDetail."Ending Date" := Rec."Ending Date";
                             ItemInventoryDetail."Resource Category" := Item."Item Category Code";
@@ -236,6 +239,11 @@ page 50620 "RV Item Inventory Batch"
             // }
         }
     }
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    begin
+        Rec."Template Type" := 'FP';
+    end;
 
     local procedure LoadOpeningBalances(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20])
     var
@@ -382,21 +390,24 @@ page 50620 "RV Item Inventory Batch"
         ItemMovement.SetRange(ItemType, Item.Type::Inventory);
         if Rec."Item Filter" <> '' then
             ItemMovement.SetFilter(ItemNoFilter, Rec."Item Filter");
+        ItemMovement.SetFilter(InventoryPostingGroup, GetInventoryPostingGroupFilter());
+    end;
 
+    local procedure GetInventoryPostingGroupFilter(): Text
+    begin
         case Rec."Inventory Posting Group" of
             Rec."Inventory Posting Group"::FP:
-                ItemMovement.SetFilter(InventoryPostingGroup, 'FP*');
+                exit('FP*');
             Rec."Inventory Posting Group"::WP:
-                ItemMovement.SetRange(InventoryPostingGroup, 'WIP');
+                exit('WIP');
             Rec."Inventory Posting Group"::RP:
-                ItemMovement.SetRange(InventoryPostingGroup, 'SUB-RM');
+                exit('SUB-RM');
             Rec."Inventory Posting Group"::RM:
-                ItemMovement.SetRange(InventoryPostingGroup, 'RM');
+                exit('RM');
             Rec."Inventory Posting Group"::" ":
-                ItemMovement.SetFilter(InventoryPostingGroup, 'FP*|WIP|SUB-RM|RM');
-            else
-                Error(UnsupportedInventoryPostingGroupErr, Rec."Inventory Posting Group");
+                exit('FP*|WIP|SUB-RM|RM');
         end;
+        Error(UnsupportedInventoryPostingGroupErr, Rec."Inventory Posting Group");
     end;
 
     local procedure LoadReasonQuantities(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20]; ReasonType: Enum "RV Reason Code Type")
@@ -406,11 +417,20 @@ page 50620 "RV Item Inventory Batch"
         ItemMovement: Query "RV Item Opening Balance";
         Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal;
     begin
-        // if not (ReasonType in [ReasonType::"Sample Dispose", ReasonType::"Waste Scrap", ReasonType::"Transfer Site", ReasonType::Variance]) then
-        //     Error(UnsupportedReasonTypeErr, ReasonType);
-        ReasonCode.SetRange("RV_Reason Code Type", ReasonType);
-        if not ReasonCode.FindSet() then
-            Error(MissingReasonErr, ReasonType);
+        case ReasonType of
+            ReasonType::"Sample Dispose":
+                Activity := Activity::SampleDispose;
+            ReasonType::"Waste Scrap":
+                Activity := Activity::WasteScrap;
+            ReasonType::"Transfer Site":
+                Activity := Activity::Transfer;
+            ReasonType::Variance:
+                Activity := Activity::Variance;
+            ReasonType::Blank:
+                Activity := Activity::Normal;
+            else
+                Error(UnsupportedReasonTypeErr, ReasonType);
+        end;
 
         SetPeriodFilters(ItemMovement, DimensionCode);
         if ReasonType = ReasonType::"Transfer Site" then
@@ -419,28 +439,27 @@ page 50620 "RV Item Inventory Batch"
             ItemMovement.SetFilter(ItemLedgerEntryType, '%1|%2',
                 ValueEntry."Item Ledger Entry Type"::"Negative Adjmt.", ValueEntry."Item Ledger Entry Type"::"Positive Adjmt.");
         ItemMovement.SetFilter(InvoicedQuantityFilter, '<>%1', 0);
-        repeat
-            ItemMovement.SetRange(ReasonCode, ReasonCode.Code);
-            ItemMovement.Open();
-            while ItemMovement.Read() do begin
-                case ReasonType of
-                    ReasonType::"Sample Dispose":
-                        Activity := Activity::SampleDispose;
-                    ReasonType::"Waste Scrap":
-                        Activity := Activity::WasteScrap;
-                    ReasonType::"Transfer Site":
-                        Activity := Activity::Transfer;
-                    ReasonType::Variance:
-                        Activity := Activity::Variance;
-                    ReasonType::Blank:
-                        Activity := Activity::Normal;
-                end;
-                AddActivityQuantity(
-                    TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                    Activity, ItemMovement.InvoicedQuantity);
-            end;
-            ItemMovement.Close();
-        until ReasonCode.Next() = 0;
+
+        // Entries without a reason code are treated as Blank-type adjustments or ordinary site transfers.
+        if ReasonType in [ReasonType::Blank, ReasonType::"Transfer Site"] then
+            AccumulateReasonQuantities(TempActivity, TempEntryNo, ItemMovement, '', Activity);
+
+        ReasonCode.SetRange("RV_Reason Code Type", ReasonType);
+        if ReasonCode.FindSet() then
+            repeat
+                AccumulateReasonQuantities(TempActivity, TempEntryNo, ItemMovement, ReasonCode.Code, Activity);
+            until ReasonCode.Next() = 0;
+    end;
+
+    local procedure AccumulateReasonQuantities(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; var ItemMovement: Query "RV Item Opening Balance"; ReasonCodeValue: Code[10]; Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal)
+    begin
+        ItemMovement.SetRange(ReasonCode, ReasonCodeValue);
+        ItemMovement.Open();
+        while ItemMovement.Read() do
+            AddActivityQuantity(
+                TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
+                Activity, ItemMovement.InvoicedQuantity);
+        ItemMovement.Close();
     end;
 
     local procedure LoadConsumptionQuantities(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20])
@@ -455,15 +474,56 @@ page 50620 "RV Item Inventory Batch"
         ItemMovement.SetFilter(InvoicedQuantityFilter, '<>%1', 0);
         ItemMovement.Open();
         while ItemMovement.Read() do
-            if ItemMovement.ItemNo = ItemMovement.SourceNo then
-                AddActivityQuantity(
-                    TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                    Activity::Recycle, ItemMovement.ItemLedgerEntryQuantity)
-            else
-                AddActivityQuantity(
-                    TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
-                    Activity::Consumption, ItemMovement.ItemLedgerEntryQuantity);
+            AddActivityQuantity(
+                TempActivity, TempEntryNo, ItemMovement.ItemNo, ItemMovement.Site,
+                Activity::Consumption, ItemMovement.ItemLedgerEntryQuantity);
         ItemMovement.Close();
+
+        LoadRecycleQuantities(TempActivity, TempEntryNo, DimensionCode);
+    end;
+
+    local procedure LoadRecycleQuantities(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; DimensionCode: Code[20])
+    var
+        ItemRecycle: Query "RV Item Recycle Quantity";
+        Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal,Recycle;
+    begin
+        ItemRecycle.SetRange(PostingDate, Rec."Starting Date", Rec."Ending Date");
+        ItemRecycle.SetRange(DimensionCode, DimensionCode);
+        if Rec."Item Filter" <> '' then
+            ItemRecycle.SetFilter(ItemNoFilter, Rec."Item Filter");
+        ItemRecycle.SetFilter(InventoryPostingGroup, GetInventoryPostingGroupFilter());
+        if Rec."Shortcut Dimension 1 Code" <> '' then
+            ItemRecycle.SetFilter(Site, Rec."Shortcut Dimension 1 Code");
+        ItemRecycle.Open();
+        // The consumption total already includes recycle, so move the recycle part to its own column.
+        while ItemRecycle.Read() do begin
+            AddActivityQuantity(
+                TempActivity, TempEntryNo, ItemRecycle.ItemNo, ItemRecycle.Site,
+                Activity::Recycle, ItemRecycle.ItemLedgerEntryQuantity);
+            AddActivityQuantity(
+                TempActivity, TempEntryNo, ItemRecycle.ItemNo, ItemRecycle.Site,
+                Activity::Consumption, -ItemRecycle.ItemLedgerEntryQuantity);
+        end;
+        ItemRecycle.Close();
+    end;
+
+    local procedure RemoveZeroQuantityRows(var TempActivity: Record "RV Item Inventory Detail" temporary)
+    begin
+        TempActivity.Reset();
+        TempActivity.SetRange("Opening Balance Quantity", 0);
+        TempActivity.SetRange("Output Quantity", 0);
+        TempActivity.SetRange("Purchase Quantity", 0);
+        TempActivity.SetRange("Sales Quantity", 0);
+        TempActivity.SetRange("Return Quantity", 0);
+        TempActivity.SetRange("Sample/Dispose Quantity", 0);
+        TempActivity.SetRange("Consumption Quantity", 0);
+        TempActivity.SetRange("Recycle Quantity", 0);
+        TempActivity.SetRange("Waste/Scrap Quantity", 0);
+        TempActivity.SetRange("Transfer Quantity", 0);
+        TempActivity.SetRange("Variance Quantity", 0);
+        TempActivity.SetRange("Closing Balance Quantity", 0);
+        TempActivity.DeleteAll();
+        TempActivity.Reset();
     end;
 
     local procedure AddActivityQuantity(var TempActivity: Record "RV Item Inventory Detail" temporary; var TempEntryNo: Integer; ItemNo: Code[20]; SiteCode: Code[20]; Activity: Option OpeningBalance,Output,Purchase,Sales,Return,SampleDispose,Consumption,WasteScrap,Transfer,Variance,Normal,Recycle,ClosingBalance; Quantity: Decimal)
@@ -550,8 +610,7 @@ page 50620 "RV Item Inventory Batch"
     var
         InvalidDateRangeErr: Label 'The ending date must not be earlier than the starting date.';
         ItemNotFoundErr: Label 'Item %1 no longer exists. Collect Data again.', Comment = '%1 = item number';
-        MissingReasonErr: Label 'At least one reason code must have the reason code type %1.', Comment = '%1 = reason code type';
-        NoStandardCostPeriodQst: Label 'No standard cost period is effective on the ending date. Do you want to continue with zero standard costs?';
+        NoStandardCostPeriodQst: Label 'No standard cost period covers the entire period from %1 to %2. Do you want to continue with zero standard costs?', Comment = '%1 = starting date, %2 = ending date';
         TestDataGeneratedMsg: Label 'Test data was posted. Item Filter is now %1 and Site Filter is now %2. Run Collect Data to measure the batch.', Comment = '%1 = item filter, %2 = site filter';
         UnsupportedInventoryPostingGroupErr: Label 'Inventory posting group %1 is not supported.', Comment = '%1 = inventory posting group';
         UnsupportedReasonTypeErr: Label 'Reason code type %1 is not supported.', Comment = '%1 = reason code type';

@@ -18,6 +18,7 @@ page 50505 "RV QC Specification Subform"
                 field("No."; Rec."No.")
                 {
                     ApplicationArea = All;
+                    Editable = false;
                 }
                 field("QC Specification Name"; Rec."QC Specification Name")
                 {
@@ -58,6 +59,7 @@ page 50505 "RV QC Specification Subform"
             }
         }
     }
+
     actions
     {
         area(processing)
@@ -92,4 +94,19 @@ page 50505 "RV QC Specification Subform"
             }
         }
     }
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    var
+        QCSpecificationLine: Record "RV QC Specification Line";
+        NextNo: Integer;
+    begin
+        QCSpecificationLine.SetRange("QC Specification Name", Rec."QC Specification Name");
+        if QCSpecificationLine.FindSet() then
+            repeat
+                if QCSpecificationLine."No." > NextNo then
+                    NextNo := QCSpecificationLine."No.";
+            until QCSpecificationLine.Next() = 0;
+
+        Rec."No." := NextNo + 1;
+    end;
 }

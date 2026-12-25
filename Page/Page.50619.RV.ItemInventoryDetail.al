@@ -41,7 +41,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Standard Cost"; Rec."Standard Cost")
                 {
-                    ToolTip = 'Specifies the value of the Standard Cost field.';
+                    ToolTip = 'Specifies the standard cost of the item from the latest standard cost period, by period code, that covers the entire batch period. The value is the sum of the cost elements on the standard cost element details for that period and item, and is zero if no such period or cost details exist.';
                 }
                 field("Base Unit of Measure"; Rec."Base Unit of Measure")
                 {
@@ -59,43 +59,43 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Opening Balance Quantity"; Rec."Opening Balance Quantity")
                 {
-                    ToolTip = 'Specifies the invoiced quantity posted before the starting date for the item and site.';
+                    ToolTip = 'Specifies the item ledger entry quantity from value entries posted before the starting date for the item and site.';
                 }
                 field("Opening Balance Amount"; Rec."Opening Balance Amount")
                 {
-                    ToolTip = 'Specifies the opening balance quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the opening balance quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Output Quantity"; Rec."Output Quantity")
                 {
-                    ToolTip = 'Specifies the invoiced quantity of production and assembly output posted during the batch period for the item and site.';
+                    ToolTip = 'Specifies the quantity of production and assembly output posted during the batch period for the item and site. For items in the FP or WIP inventory posting group in RIKEVITA Setup, it also includes the invoiced quantity of positive and negative adjustments that have no reason code or a reason code with a blank reason code type.';
                 }
                 field("Output Amount"; Rec."Output Amount")
                 {
-                    ToolTip = 'Specifies the output quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the output quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
-                field("Purchase Quantity"; Rec."Purchase Quantity")
+                /*field("Purchase Quantity"; Rec."Purchase Quantity")
                 {
-                    ToolTip = 'Specifies the positive invoiced quantity of purchases posted during the batch period for the item and site.';
+                    ToolTip = 'Specifies the quantity from purchase receipts and purchase invoices posted during the batch period for the item and site. For items that are not in the FP or WIP inventory posting group in RIKEVITA Setup, it also includes the invoiced quantity of positive and negative adjustments that have no reason code or a reason code with a blank reason code type. Quantities retain their posted sign.';
                 }
                 field("Purchase Amount"; Rec."Purchase Amount")
                 {
-                    ToolTip = 'Specifies the purchase quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
-                }
+                    ToolTip = 'Specifies the purchase quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
+                }*/
                 field("Sales Quantity"; Rec."Sales Quantity")
                 {
                     ToolTip = 'Specifies the net quantity from sales shipments and sales invoices posted during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Sales Amount"; Rec."Sales Amount")
                 {
-                    ToolTip = 'Specifies the sales quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the sales quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Return Quantity"; Rec."Return Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of sales returns and purchase returns posted during the batch period for the item and site.';
+                    ToolTip = 'Specifies the net quantity from sales return receipts, sales credit memos, purchase return shipments, and purchase credit memos posted during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Return Amount"; Rec."Return Amount")
                 {
-                    ToolTip = 'Specifies the return quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the return quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Return Outward Quantity"; Rec."Return Outward Quantity")
                 {
@@ -113,7 +113,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Sample/Dispose Amount"; Rec."Sample/Dispose Amount")
                 {
-                    ToolTip = 'Specifies the sample and disposal quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the sample and disposal quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Consumption Quantity"; Rec."Consumption Quantity")
                 {
@@ -121,7 +121,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Consumption Amount"; Rec."Consumption Amount")
                 {
-                    ToolTip = 'Specifies the consumption quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the consumption quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Recycle Quantity"; Rec."Recycle Quantity")
                 {
@@ -129,7 +129,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Recycle Amount"; Rec."Recycle Amount")
                 {
-                    ToolTip = 'Specifies the recycle quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the recycle quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Waste/Scrap Quantity"; Rec."Waste/Scrap Quantity")
                 {
@@ -137,15 +137,15 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Waste/Scrap Amount"; Rec."Waste/Scrap Amount")
                 {
-                    ToolTip = 'Specifies the waste and scrap quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the waste and scrap quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Transfer Quantity"; Rec."Transfer Quantity")
                 {
-                    ToolTip = 'Specifies the net invoiced quantity of transfers with a Transfer Site reason code during the batch period for the item and site. Quantities retain their posted sign.';
+                    ToolTip = 'Specifies the net invoiced quantity of transfers that have no reason code or a Transfer Site reason code during the batch period for the item and site. Quantities retain their posted sign.';
                 }
                 field("Transfer Amount"; Rec."Transfer Amount")
                 {
-                    ToolTip = 'Specifies the transfer quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the transfer quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Variance Quantity"; Rec."Variance Quantity")
                 {
@@ -153,7 +153,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Variance Amount"; Rec."Variance Amount")
                 {
-                    ToolTip = 'Specifies the variance quantity multiplied by the standard cost for the period effective on the ending date. The standard cost is zero if no cost details exist.';
+                    ToolTip = 'Specifies the variance quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
                 field("Closing Balance Quantity"; Rec."Closing Balance Quantity")
                 {
@@ -161,7 +161,7 @@ page 50619 "RV Item Inventory Detail"
                 }
                 field("Closing Balance Amount"; Rec."Closing Balance Amount")
                 {
-                    ToolTip = 'Specifies the closing balance quantity multiplied by the batch standard cost, rounded using the general ledger amount rounding precision.';
+                    ToolTip = 'Specifies the closing balance quantity multiplied by the standard cost, rounded to the general ledger amount rounding precision.';
                 }
             }
         }

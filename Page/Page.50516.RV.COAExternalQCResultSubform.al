@@ -8,6 +8,7 @@ page 50516 "RV COA ExterQCResult Subform"
     ApplicationArea = All;
     UsageCategory = None;
     SourceTable = "RV QA External QC Results";
+    SourceTableView = sorting("No.") order(ascending);
     AutoSplitKey = true;
     InsertAllowed = false;
     DeleteAllowed = false;

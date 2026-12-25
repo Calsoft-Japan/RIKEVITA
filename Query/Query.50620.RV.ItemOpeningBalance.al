@@ -27,9 +27,6 @@ query 50620 "RV Item Opening Balance"
                 column(Site; "Global Dimension 1 Code")
                 {
                 }
-                column(SourceNo; "Source No.")
-                {
-                }
                 column(InvoicedQuantity; "Invoiced Quantity")
                 {
                     Method = Sum;

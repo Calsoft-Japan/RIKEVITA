@@ -13,7 +13,7 @@ table 50618 "RV Item Inventory Detail"
         field(2; "Item Inventory Batch Name"; Code[50])
         {
             Caption = 'Item Inventory Batch Name';
-            TableRelation = "RV Item Inventory Batch".Name;
+            TableRelation = "RV Item Inventory Batch".Name where("Template Type" = field("Template Type"));
         }
         field(3; "Starting Date"; Date)
         {
@@ -71,6 +71,10 @@ table 50618 "RV Item Inventory Detail"
         {
             Caption = 'Capacity Unit of Measure';
             TableRelation = "Unit of Measure".Code;
+        }
+        field(16; "Template Type"; Code[10])
+        {
+            Caption = 'Template Type';
         }
         field(101; "Opening Balance Quantity"; Decimal)
         {
@@ -223,7 +227,7 @@ table 50618 "RV Item Inventory Detail"
         key(ItemPeriod; "Item No.", "Starting Date", "Ending Date", Site)
         {
         }
-        key(ItemInventoryBatch; "Item Inventory Batch Name")
+        key(ItemInventoryBatch; "Item Inventory Batch Name", "Template Type")
         {
         }
     }

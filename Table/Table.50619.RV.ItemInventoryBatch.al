@@ -38,11 +38,15 @@ table 50619 "RV Item Inventory Batch"
         {
             Caption = 'Inventory Posting Group';
         }
+        field(8; "Template Type"; Code[10])
+        {
+            Caption = 'Template Type';
+        }
     }
 
     keys
     {
-        key(PK; Name)
+        key(PK; Name, "Template Type")
         {
             Clustered = true;
         }
@@ -59,14 +63,25 @@ table 50619 "RV Item Inventory Batch"
     end;
 
     trigger OnDelete()
+    var
+        ItemInventoryDetail: Record "RV Item Inventory Detail";
     begin
-        CheckForDetails(Rec.Name);
+        ItemInventoryDetail.SetRange("Item Inventory Batch Name", Rec.Name);
+        ItemInventoryDetail.SetRange("Template Type", Rec."Template Type");
+        if ItemInventoryDetail.IsEmpty() then
+            exit;
+
+        if GuiAllowed() then
+            if not Confirm(DeleteBatchWithDetailsQst, false, Rec.Name) then
+                Error(DeleteBatchCanceledErr, Rec.Name);
+
+        ItemInventoryDetail.DeleteAll();
     end;
 
     trigger OnRename()
     begin
         Rec.TestField(Name);
-        CheckForDetails(xRec.Name);
+        CheckForDetails(xRec.Name, xRec."Template Type");
     end;
 
     procedure SetInventoryPostingGroupFilter(var Item: Record Item)
@@ -87,16 +102,19 @@ table 50619 "RV Item Inventory Batch"
         end;
     end;
 
-    local procedure CheckForDetails(ResultsSetName: Code[50])
+    local procedure CheckForDetails(ResultsSetName: Code[50]; TemplateType: Code[10])
     var
         ItemInventoryDetail: Record "RV Item Inventory Detail";
     begin
         ItemInventoryDetail.SetRange("Item Inventory Batch Name", ResultsSetName);
+        ItemInventoryDetail.SetRange("Template Type", TemplateType);
         if not ItemInventoryDetail.IsEmpty() then
             Error(DetailsExistErr, ResultsSetName);
     end;
 
     var
-        DetailsExistErr: Label 'Item Inventory Batch %1 cannot be deleted or renamed because item inventory details exist.', Comment = '%1 = item inventory batch name';
+        DeleteBatchWithDetailsQst: Label 'Delete Item Inventory Batch %1 and all of its collected details?', Comment = '%1 = item inventory batch name';
+        DeleteBatchCanceledErr: Label 'Deletion of Item Inventory Batch %1 was canceled.', Comment = '%1 = item inventory batch name';
+        DetailsExistErr: Label 'Item Inventory Batch %1 cannot be renamed because item inventory details exist.', Comment = '%1 = item inventory batch name';
         UnsupportedInventoryPostingGroupErr: Label 'Inventory posting group %1 is not supported.', Comment = '%1 = inventory posting group';
 }
