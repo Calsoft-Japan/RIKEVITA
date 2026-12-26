@@ -129,8 +129,12 @@ page 50413 "RV Inventory Monitoring Temp"
                         until SelectedLine.Next() = 0;
                         SelectedLine.FindSet();
 
+                        RVBatchTemplates.LookupMode(true);
                         RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Item);
-                        RVBatchTemplates.RunModal();
+                        if RVBatchTemplates.RunModal() = Action::LookupOK then
+                            RVBatchTemplates.CreateJournals(SelectedLine, "RV Batch Template Type"::Item)
+                        else
+                            exit;
                     end else
                         Error('Please select at least one line to adjust.');
                 end;
@@ -162,8 +166,12 @@ page 50413 "RV Inventory Monitoring Temp"
                         until SelectedLine.Next() = 0;
                         SelectedLine.FindSet();
 
+                        RVBatchTemplates.LookupMode(true);
                         RVBatchTemplates.SetFilter(SelectedLine, "RV Batch Template Type"::Transfer);
-                        RVBatchTemplates.RunModal();
+                        if RVBatchTemplates.RunModal() = Action::LookupOK then
+                            RVBatchTemplates.CreateJournals(SelectedLine, "RV Batch Template Type"::Transfer)
+                        else
+                            exit;
                     end else
                         Error('Please select at least one line to adjust.');
                 end;

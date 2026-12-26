@@ -56,7 +56,8 @@ page 50111 "RV Batch Templates"
                 ApplicationArea = All;
                 Promoted = true;
                 PromotedCategory = Process;
-                PromotedOnly = false;
+                PromotedOnly = true;
+                Visible = false;
                 trigger OnAction()
                 begin
                     if Rec.IsEmpty() then
@@ -68,6 +69,21 @@ page 50111 "RV Batch Templates"
                     CreateJournals(RV_INV_SelectedLine, JnlType);
                 end;
             }
+
+            action(Batches)
+            {
+                ApplicationArea = Basic, Suite;
+                Caption = 'Batches';
+                Image = Description;
+                RunObject = Page "Item Journal Batches";
+                RunPageLink = "Created Automatically" = const(true), "Batch Template Name" = field(Name);
+                ToolTip = 'View or edit multiple journals for a specific template. You can use batches when you need multiple journals of a certain type.';
+                Scope = Repeater;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedOnly = true;
+                Visible = BtnVisiable;
+            }
         }
     }
 
@@ -75,8 +91,11 @@ page 50111 "RV Batch Templates"
     begin
         //Rec.SetRange(SystemCreatedBy, UserSecurityId());
 
-        if NeedFilter then
+        if NeedFilter then begin
             Rec.SetRange("Journal Type", JnlType);
+            BtnVisiable := false;
+        end else
+            BtnVisiable := true;
 
         CurrPage.SetTableView(Rec);
     end;
@@ -95,6 +114,7 @@ page 50111 "RV Batch Templates"
         JnlType: enum "RV Batch Template Type";
         NeedFilter: Boolean;
         RV_INV_SelectedLine: Record "RV.Available Invy. Line" Temporary;
+        BtnVisiable: Boolean;
 
 
     procedure CreateJournals(var SelectedLine: Record "RV.Available Invy. Line" Temporary; JnlType: Enum "RV Batch Template Type")
@@ -108,6 +128,7 @@ page 50111 "RV Batch Templates"
         NoSeries: Codeunit "No. Series";
         SourceCodeSetup: Record "Source Code Setup";
         ReservationManagement: Codeunit "Reservation Management";
+        ReservationEntry: Record "Reservation Entry";
         BatchName: Code[10];
         LineNo: Integer;
         DimensionSetID: Integer;
@@ -218,6 +239,20 @@ page 50111 "RV Batch Templates"
 
             // Create standard Item Tracking entries.
             ItemJnlLineReserve.CreateItemTracking(ItemJournalLine);
+
+            ReservationEntry.Reset();
+            ReservationEntry.SetRange("Source Type", Database::"Item Journal Line");
+            ReservationEntry.SetRange("Source Subtype", ItemJournalLine."Entry Type".AsInteger());
+            ReservationEntry.SetRange("Source ID", ItemJournalLine."Journal Template Name");
+            ReservationEntry.SetRange("Source Batch Name", ItemJournalLine."Journal Batch Name");
+            ReservationEntry.SetRange("Source Ref. No.", ItemJournalLine."Line No.");
+            ReservationEntry.SetRange("Lot No.", ItemJournalLine."Lot No.");
+            if ReservationEntry.FindSet() then
+                repeat
+                    ReservationEntry.Validate("New Lot No.", ItemJournalLine."Lot No.");
+                    ReservationEntry.Validate("New Expiration Date", ItemJournalLine."Expiration Date");
+                    ReservationEntry.Modify(true);
+                until ReservationEntry.Next() = 0;
         until SelectedLine.Next() = 0;
 
         SelectedLine.DeleteAll();

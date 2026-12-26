@@ -15,4 +15,10 @@ codeunit 50108 "RV JournalBatchTemp Subscriber"
             ItemJournalBatch.Delete(True);
     end; */
 
+    /* [EventSubscriber(ObjectType::Page, Page::"Item Journal Batches", OnBeforeOnOpenPage, '', false, false)]
+    local procedure "Item Journal Batches_OnBeforeOnOpenPage"(var ItemJournalBatch: Record "Item Journal Batch"; var IsHandled: Boolean)
+    begin
+        //ItemJournalBatch.SetRange("Created Automatically", true);
+    end; */
+
 }
