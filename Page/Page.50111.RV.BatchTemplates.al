@@ -221,7 +221,7 @@ page 50111 "RV Batch Templates"
             ItemJournalLine.Validate("Unit of Measure Code", SelectedLine."Base Unit of Measure");
             ItemJournalLine.Validate(Quantity, SelectedLine."Base Unit Invy. Qty.");//SelectedLine."Supp. Unit Qty.");
             ItemJournalLine.Validate("Reason Code", Rec."Reason Code");
-
+            ItemJournalLine."Expiration Date" := SelectedLine."Expiration Date";
             // Original Lot No.
             ItemJournalLine."Lot No." := SelectedLine."Lot No.";
 
@@ -229,6 +229,7 @@ page 50111 "RV Batch Templates"
                 ItemJournalLine.Validate("New Location Code", SelectedLine.Location);
                 ItemJournalLine.Validate("New Bin Code", SelectedLine."Bin Code");
                 ItemJournalLine."New Lot No." := SelectedLine."Lot No.";
+                ItemJournalLine."New Item Expiration Date" := SelectedLine."Expiration Date";
             end;
 
             ItemJournalLine."Dimension Set ID" := DimensionSetID;
