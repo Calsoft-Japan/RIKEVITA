@@ -344,11 +344,12 @@ report 50103 "RV Cust Statement"
                                         SalesInvLine.SetRange("Document No.", "Document No.");
                                         SalesInvLine.SetRange("Order No.", "Order No.");
                                         SalesInvLine.SetRange(Type, SalesInvLine.Type::Item);
-                                        SalesInvLine.CalcSums("Line Amount");
+                                        SalesInvLine.CalcSums("Amount Including VAT");
+                                        SalesInvLine.CalcSums("RV_Freight Charge");
                                         //if ("RV_Charge Type" = "RV Charge Type"::FOB) then
                                         //SInvLineAmt := SalesInvLine."Line Amount" + "RV_Other Charge"
                                         //else
-                                        SInvLineAmt := SalesInvLine."Line Amount";
+                                        SInvLineAmt := SalesInvLine."Amount Including VAT" - SalesInvLine."RV_Freight Charge";
                                     end
                                     else
                                         CurrReport.Skip();
