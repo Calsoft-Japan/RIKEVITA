@@ -105,7 +105,7 @@ page 50413 "RV Inventory Monitoring Temp"
 
             action("InvAdj")
             {
-                Caption = 'Inventory Adjustment';
+                Caption = 'Create Item Journal';
                 ApplicationArea = All;
                 Image = InventoryJournal;
                 Promoted = true;
@@ -118,8 +118,8 @@ page 50413 "RV Inventory Monitoring Temp"
                     RVBatchTemplates: Page "RV Batch Templates";
                 begin
                     RVSetup.Get();
-                    if not RVSetup."Auto Batch Nos." then
-                        Error('Please enable Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
+                    if RVSetup."Auto Batch Nos." = '' then
+                        Error('Please setup Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
 
                     CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
                     if SelectedLine.FindSet() then begin
@@ -142,7 +142,7 @@ page 50413 "RV Inventory Monitoring Temp"
 
             action("InvReclass")
             {
-                Caption = 'Inventory Reclass';
+                Caption = 'Create Item Reclass Journal';
                 ApplicationArea = All;
                 Image = ChangeBatch;
                 Promoted = true;
@@ -155,8 +155,8 @@ page 50413 "RV Inventory Monitoring Temp"
                     RVBatchTemplates: Page "RV Batch Templates";
                 begin
                     RVSetup.Get();
-                    if not RVSetup."Auto Batch Nos." then
-                        Error('Please enable Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
+                    if RVSetup."Auto Batch Nos." = '' then
+                        Error('Please setup Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
 
                     CurrPage.DeliverySchedulingLines.Page.SetTempSelectionFilter(SelectedLine);
                     if SelectedLine.FindSet() then begin

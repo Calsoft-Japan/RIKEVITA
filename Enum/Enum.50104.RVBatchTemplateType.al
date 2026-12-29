@@ -6,10 +6,10 @@ enum 50104 "RV Batch Template Type"
 
     value(0; Item)
     {
-        Caption = 'Item';
+        Caption = 'Item Journal';
     }
     value(1; Transfer)
     {
-        Caption = 'Transfer';
+        Caption = 'Item Reclass Journal';
     }
 }

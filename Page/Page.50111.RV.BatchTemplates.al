@@ -129,12 +129,17 @@ page 50111 "RV Batch Templates"
         SourceCodeSetup: Record "Source Code Setup";
         ReservationManagement: Codeunit "Reservation Management";
         ReservationEntry: Record "Reservation Entry";
-        BatchName: Code[10];
+        RVSetup: Record "RV RIKEVITA Setup";
+        BatchName, DocNo : Code[10];
         LineNo: Integer;
         DimensionSetID: Integer;
         GlobalDim1Code: Code[20];
         GlobalDim2Code: Code[20];
     begin
+        RVSetup.Get();
+        if RVSetup."Auto Batch Nos." = '' then
+            Error('Please setup Auto Batch Nos. in the RIKEVITA Setup page to use this function.');
+
         //if SelectedLine.FindSet() then begin
         SourceCodeSetup.Get();
 
@@ -145,10 +150,10 @@ page 50111 "RV Batch Templates"
         if not ItemJournalTemplate.FindFirst() then
             Error('Item Journal Template for Type [%1] was not found.', Format(JnlType));
 
-        EnsureMonthlyLine(Rec."No. Series");
-        BatchName := NoSeries.GetNextNo(Rec."No. Series", WorkDate());//GetNextNo will update Last Used No. in No. Series Line table, PeekNextNo will keep it.
+        EnsureMonthlyLine(RVSetup."Auto Batch Nos.");
+        BatchName := NoSeries.GetNextNo(RVSetup."Auto Batch Nos.", WorkDate());//GetNextNo will update Last Used No. in No. Series Line table, PeekNextNo will keep it.
         if BatchName = '' then
-            Error('No. Series [%1] has no available numbers for the current month.', Rec."No. Series");
+            Error('No. Series [%1] has no available numbers for the current month.', RVSetup."Auto Batch Nos.");
 
         ItemJournalBatch.Reset();
         ItemJournalBatch.SetRange("Journal Template Name", ItemJournalTemplate.Name);
@@ -184,6 +189,10 @@ page 50111 "RV Batch Templates"
                 ItemJournalLine.Delete(true);
             until ItemJournalLine.Next() = 0; */
 
+        DocNo := NoSeries.GetNextNo(Rec."No. Series", WorkDate());//GetNextNo will update Last Used No. in No. Series Line table, PeekNextNo will keep it.
+        if DocNo = '' then
+            Error('No. Series [%1] has no available numbers for the current template.', Rec."No. Series");
+
         Repeat
             LineNo += 10000;
 
@@ -207,7 +216,7 @@ page 50111 "RV Batch Templates"
 
             ItemJournalLine.Validate("Source Code", ItemJournalTemplate."Source Code");//SourceCodeSetup."Item Reclass. Journal");
             ItemJournalLine.Validate("Posting Date", WorkDate());
-            ItemJournalLine.Validate("Document No.", BatchName);
+            ItemJournalLine.Validate("Document No.", DocNo);
 
             if JnlType = JnlType::Transfer then
                 ItemJournalLine.Validate("Entry Type", ItemJournalLine."Entry Type"::Transfer)

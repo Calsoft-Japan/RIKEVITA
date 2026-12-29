@@ -388,10 +388,11 @@ table 50100 "RV RIKEVITA Setup"
             TableRelation = Dimension;
         }
 
-        field(7; "Auto Batch Nos."; Boolean)
+        field(7; "Auto Batch Nos."; Code[20])
         {
             Description = 'CR005-163';
             Caption = 'Auto Batch Nos.';
+            TableRelation = "No. Series";
         }
 
     }
