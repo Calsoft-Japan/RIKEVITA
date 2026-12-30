@@ -2,7 +2,8 @@
 /// TableExtension RV Sales Header (ID 50607) extends Sales Header table
 /// FDD006 2026/03/31: New. (Stephen)
 /// FDD012 2026/04/19: Liuyang.
-/// FDD006 2026/05/9: Fix the logic for updating  (Zhao)
+/// FDD006 2026/05/9: Fix the logic for updating  (Zhao)/// 
+/// FDD004 2026/12/30: Update RDD of Lines when Header's updated.  (Shawn) 
 /// </summary>
 tableextension 50607 "RV Sales Header" extends "Sales Header"
 {
@@ -175,6 +176,24 @@ tableextension 50607 "RV Sales Header" extends "Sales Header"
             Caption = 'RDD';
             DataClassification = ToBeClassified;
             description = 'FDD006';
+
+            trigger OnValidate()
+            var
+                SalesLine: Record "Sales Line";
+            begin
+                if RV_RDD <> xRec.RV_RDD then begin
+                    SalesLine.Reset();
+                    SalesLine.SetRange("Document Type", "Document Type");
+                    SalesLine.SetRange("Document No.", "No.");
+                    if SalesLine.FindFirst() then
+                        if Confirm('You have modified the field RDD. Do you want to update the line?') then begin
+                            repeat
+                                SalesLine."RV_RDD" := "RV_RDD";
+                                SalesLine.Modify();
+                            until SalesLine.Next() = 0;
+                        end;
+                end
+            end;
         }
     }
 }

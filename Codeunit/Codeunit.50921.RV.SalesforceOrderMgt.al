@@ -232,10 +232,18 @@ codeunit 50921 "RV Salesforce Order Mgt"
         AfterCurrency: Code[10];
         HeaderChanged: Boolean;
         LineChanged: Boolean;
+        orgStatus: Enum "Sales Document Status";
 
     begin
 
         recSalesHeader.Get(recSalesHeader."Document Type"::Order, pSFTrans."Order No.");
+
+        orgStatus := recSalesHeader.Status;
+        if orgStatus <> Enum::"Sales Document Status"::Open then begin
+            recSalesHeader.Status := recSalesHeader.Status::Open;
+            recSalesHeader.Modify(true);
+        end;
+
         if recSalesHeader."Order Date" <> pSFTrans."Order Date" then begin
             recSalesHeader.Validate("Order Date", pSFTrans."Order Date");
             HeaderChanged := true;
@@ -313,6 +321,11 @@ codeunit 50921 "RV Salesforce Order Mgt"
         if LineChanged then
             recSalesLine.Modify(true);
 
+        if orgStatus <> Enum::"Sales Document Status"::Open then begin
+            recSalesHeader.Status := orgStatus;
+            recSalesHeader.Modify(true);
+        end;
+
     end;
 
     [TryFunction]
@@ -321,13 +334,28 @@ codeunit 50921 "RV Salesforce Order Mgt"
         recSalesHeader: Record "Sales Header";
         recSalesLine: Record "Sales Line";
         ItemNoMatchErr: Label 'The Item No. is not match.';
+        orgStatus: Enum "Sales Document Status";
 
     begin
+
+        recSalesHeader.Get(recSalesHeader."Document Type"::Order, pSFTrans."Order No.");
+
+        orgStatus := recSalesHeader.Status;
+        if orgStatus <> Enum::"Sales Document Status"::Open then begin
+            recSalesHeader.Status := recSalesHeader.Status::Open;
+            recSalesHeader.Modify(true);
+        end;
+
         recSalesLine.Get(recSalesLine."Document Type"::Order, pSFTrans."Order No.", 10000);
         if recSalesLine."No." <> pSFTrans."Item No." then begin
             Error(ItemNoMatchErr);
         end;
         recSalesLine.Validate(Quantity, 0);
         recSalesLine.Modify(true);
+
+        if orgStatus <> Enum::"Sales Document Status"::Open then begin
+            recSalesHeader.Status := orgStatus;
+            recSalesHeader.Modify(true);
+        end;
     end;
 }
