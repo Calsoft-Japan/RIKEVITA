@@ -237,7 +237,7 @@ page 50111 "RV Batch Templates"
             if JnlType = JnlType::Transfer then begin
                 ItemJournalLine.Validate("New Location Code", SelectedLine.Location);
                 ItemJournalLine.Validate("New Bin Code", SelectedLine."Bin Code");
-                ItemJournalLine."New Lot No." := SelectedLine."Lot No.";
+                //ItemJournalLine."New Lot No." := SelectedLine."Lot No.";
                 ItemJournalLine."New Item Expiration Date" := SelectedLine."Expiration Date";
             end;
 
